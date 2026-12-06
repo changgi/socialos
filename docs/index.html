@@ -710,8 +710,11 @@ window.PKG_FILES = function (lang) {
   for (var l = 0; l < D.layouts.length; l++) {
     presets.push([en ? 'Layout' : '레이아웃', D.layouts[l].id, D.layouts[l].emoji, en ? '' : D.layouts[l].name + ' — ' + D.layouts[l].desc]);
   }
+  var FONT_EN = { caveat: 'Caveat (handwriting)' };
   for (var f = 0; f < D.fonts.length; f++) {
-    presets.push([en ? 'Font' : '폰트', D.fonts[f].id, D.fonts[f].name, en ? '' : D.fonts[f].cat]);
+    presets.push([en ? 'Font' : '폰트', D.fonts[f].id,
+                  en ? (FONT_EN[D.fonts[f].id] || D.fonts[f].name) : D.fonts[f].name,
+                  en ? '' : D.fonts[f].cat]);
   }
 
   var ACH_EN = {
