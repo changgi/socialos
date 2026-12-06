@@ -1,262 +1,1342 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SocialOS — 소셜 미디어를 운영하는 하나의 작업대</title>
-<meta name="description" content="7개 전략 도구, 30일 캘린더, 카드뉴스 에디터를 한 화면에 담은 AI 소셜 미디어 운영 도구. TypeScript 14,331줄 + FastAPI.">
-<meta name="color-scheme" content="light">
-<meta property="og:title" content="SocialOS v11 — AI Social Content Studio">
-<meta property="og:description" content="7개 전략 도구, 30일 캘린더, 카드뉴스 에디터를 한 화면에 담은 AI 소셜 미디어 운영 도구. TypeScript 14,331줄 + FastAPI.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SocialOS — AI 소셜 미디어 운영 작업대 · 전략 7도구 · 카드뉴스 에디터</title>
+<meta name="description" content="전략·카드뉴스·30일 캘린더·기록을 한 화면에. 전략 도구 7종, 카드뉴스 캔버스 에디터(규격 16·테마 12·레이아웃 29·폰트 14), 업적 18종 — TypeScript 14,331줄.">
+<meta name="author" content="송창기">
 <meta property="og:type" content="website">
-
+<meta property="og:title" content="SocialOS — AI 소셜 미디어 운영 작업대">
+<meta property="og:description" content="전략에서 카드뉴스까지 한 화면. 일곱 도구가 같은 프로필을 기억합니다.">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0710">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff7a4d'/%3E%3Ccircle cx='24' cy='30' r='6' fill='%23170a06'/%3E%3Ccircle cx='42' cy='30' r='6' fill='%23b49bff'/%3E%3C/svg%3E">
 <style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 :root{
-  --paper:#f6f4ee; --paper-2:#efede5; --card:#ffffff; --ink:#15171c; --ink-2:#3c4250;
-  --muted:#525a68; --line:#dcd9cf; --accent:#6d34c9; --accent-ink:#ffffff;
-  --accent-soft:#e8ddff; --radius:16px; --shadow:0 18px 50px -24px rgba(21,23,28,.45);
-  --space-1:8px; --space-2:14px; --space-3:22px; --space-4:34px; --space-5:56px; --space-6:88px;
+  --bg:#0a0b0e; --bg2:#0e1015; --fg:#eef1f6; --fg2:#cbd4e0; --muted:#9aa6b8;
+  --line:rgba(255,255,255,.13); --line2:rgba(255,255,255,.22);
+  --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.075);
+  --accent:#e3b672; --accent2:#8fd3c7; --accent-ink:#14110b;
+  --accent-rgb:227,182,114; --accent2-rgb:143,211,199; --accent-soft:#f0d9b3; --accent-lite:#f0cf9a; --code:#f3e7cf;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  --serif:"Nanum Myeongjo","AppleMyungjo","Noto Serif KR","Songti SC",Georgia,serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,"JetBrains Mono","Cascadia Mono",monospace;
+  --r:18px; --t:.26s;
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);
-  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
-  font-size:17px;line-height:1.75;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
-img{max-width:100%;height:auto}
-h1,h2,h3,p,li,td,th,blockquote{word-break:keep-all;overflow-wrap:break-word}
-.terminal{word-break:normal;overflow-wrap:anywhere}
-a{color:inherit}
-.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:14px 20px;z-index:50}
-.skip:focus{left:12px;top:12px}
-.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
-/* ── 상단 바 ─────────────────────────────────────────── */
-.topbar{position:sticky;top:0;z-index:20;background:rgba(246,244,238,.94);
-  border-bottom:1px solid var(--line);backdrop-filter:saturate(140%) blur(6px)}
-.topbar .wrap{display:flex;align-items:center;gap:var(--space-2);justify-content:space-between;min-height:68px}
-.brand{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:800;letter-spacing:-.02em;text-decoration:none}
-.brand .mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;
-  background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:800}
-.topnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.topnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;
-  font-size:15px;font-weight:600;color:var(--ink-2);text-decoration:none;transition:background-color .18s ease,color .18s ease}
-.topnav a:hover{background:var(--paper-2);color:var(--ink)}
-.topnav a.cta{background:var(--ink);color:#fff}
-.topnav a.cta:hover{background:#000;color:#fff}
-/* ── 히어로 ───────────────────────────────────────────── */
-.hero{padding:var(--space-6) 0 var(--space-5);position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-140px;top:-120px;width:420px;height:420px;border-radius:50%;
-  background:var(--accent-soft);filter:blur(6px);opacity:.55;pointer-events:none}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:var(--space-5);align-items:end;position:relative}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:8px 14px;border:1px solid var(--line);
-  border-radius:999px;background:var(--card);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2.6s ease-in-out infinite}
-h1{margin:0 0 22px;font-family:Georgia,"Nanum Myeongjo","Noto Serif KR",serif;
-  font-size:clamp(2.7rem,5.4vw,4.4rem);line-height:1.06;letter-spacing:-.035em;font-weight:700}
-.lead{margin:0 0 30px;max-width:36em;font-size:19px;line-height:1.72;color:var(--ink-2)}
-.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 34px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;min-width:56px;
-  padding:0 24px;border-radius:999px;font-size:16px;font-weight:700;text-decoration:none;
-  transition:transform .18s ease,background-color .18s ease,color .18s ease}
-.btn.primary{background:var(--accent);color:var(--accent-ink)}
-.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.btn:hover{transform:translateY(-2px)}
-.stats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.stats li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
-.stats strong{display:block;font-size:30px;line-height:1.15;letter-spacing:-.03em}
-.stats span{display:block;margin-top:4px;font-size:14px;color:var(--muted);line-height:1.5}
-.hero-card{background:var(--ink);color:#eef1f6;border-radius:26px;padding:30px;box-shadow:var(--shadow);align-self:end}
-.hero-card h2{margin:0 0 8px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#aab3c2}
-.hero-card p{margin:0 0 20px;color:#d5dbe5;font-size:16px;line-height:1.65}
-.terminal{background:#0b0d11;border:1px solid #2a3038;border-radius:14px;padding:16px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  font-size:13.5px;line-height:1.85;color:#cfd6e2;overflow-x:auto}
-.terminal .p{color:#7ee0b0}
-.terminal .c{color:#8ea0b8}
-.cardfoot{margin:18px 0 0;font-size:13.5px;line-height:1.6;color:#9aa7b8}
-/* ── 섹션 ─────────────────────────────────────────────── */
-section{padding:var(--space-5) 0}
-.kicker{margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
-h2{margin:0 0 14px;font-size:clamp(1.7rem,2.6vw,2.45rem);line-height:1.2;letter-spacing:-.03em}
-h3{margin:0 0 8px;font-size:20px;line-height:1.35;letter-spacing:-.02em}
-.section-lead{margin:0 0 34px;max-width:44em;color:var(--ink-2);font-size:17px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);
-  transition:transform .18s ease,box-shadow .18s ease}
-.card:hover{transform:translateY(-3px)}
-.card .num{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--accent-soft);
-  color:var(--ink);font-weight:800;font-size:14px;margin-bottom:14px}
-.card p{margin:0;color:var(--ink-2);font-size:16px;line-height:1.7}
-.band{background:var(--paper-2);border-block:1px solid var(--line)}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.steps li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
-.steps .s{display:block;margin-bottom:9px;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--accent)}
-.steps strong{display:block;margin-bottom:6px;font-size:17px}
-.steps p{margin:0;color:var(--ink-2);font-size:15px;line-height:1.65}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
-table{border-collapse:collapse;width:100%;min-width:520px;font-size:16px}
-th,td{text-align:left;padding:15px 20px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;
+  line-height:1.75;letter-spacing:-.004em;word-break:keep-all;overflow-wrap:break-word;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(52vw 46vh at 8% -6%,rgba(var(--accent-rgb),.20),transparent 62%),
+    radial-gradient(44vw 40vh at 92% 0%,rgba(var(--accent2-rgb),.12),transparent 60%),
+    linear-gradient(180deg,#0a0b0e 0%,#0c0e13 55%,#0a0b0e 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:76px 76px;
+  mask-image:radial-gradient(circle at 50% 0%,#000 30%,transparent 78%)}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,3.7vw,48px);line-height:1.18}
+h2{font-size:clamp(26px,3.2vw,38px);line-height:1.2}
+h3{font-size:20px;line-height:1.35;font-family:var(--sans);font-weight:700}
+p{margin:0 0 14px;font-size:17px;color:var(--fg2)}
+li{font-size:17px;color:var(--fg2)}
+strong,b{color:#fff;font-weight:700}
+a{color:inherit;text-decoration:none}
+code,.mono{font-family:var(--mono);font-size:.92em;color:var(--code);background:rgba(var(--accent-rgb),.10);
+  border:1px solid rgba(var(--accent-rgb),.20);border-radius:7px;padding:1px 6px;overflow-wrap:anywhere}
+pre{margin:0;max-width:100%;overflow-x:auto;background:#07080b;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+pre code{background:none;border:0;padding:0;color:#dfe7f2;font-size:14px;line-height:1.7;white-space:pre}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:3px;border-radius:10px}
+.skip{position:absolute;left:14px;top:-90px;z-index:99;display:inline-flex;align-items:center;min-height:44px;min-width:44px;
+  padding:0 18px;border-radius:11px;background:var(--accent2);color:#08110f;font-weight:700;font-size:14px}
+.skip:focus{top:10px}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 24px}
+main section{scroll-margin-top:92px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:50;background:rgba(10,11,14,.82);border-bottom:1px solid var(--line);
+  backdrop-filter:blur(14px) saturate(130%)}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:15px}
+.brand .mk{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12px;font-weight:800;color:var(--accent-ink);background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;
+  border-radius:11px;font-size:14px;color:var(--muted);border:1px solid transparent;transition:color var(--t) ease,background-color var(--t) ease,border-color var(--t) ease}
+.nav a:hover{color:#fff;background:var(--card);border-color:var(--line)}
+
+/* hero */
+.hero{padding:72px 0 40px;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;
+  border:1px solid rgba(var(--accent-rgb),.34);background:rgba(var(--accent-rgb),.09);color:var(--accent-soft);
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;margin-bottom:22px}
+.hero h1{margin:0 0 20px;max-width:none}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:19px;line-height:1.7;color:var(--fg2);max-width:64ch;margin:0 0 26px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;min-width:44px;
+  padding:0 22px;border-radius:13px;font-size:15.5px;font-weight:700;border:1px solid var(--line2);
+  background:var(--card2);color:#fff;transition:transform var(--t) ease,background-color var(--t) ease,border-color var(--t) ease,box-shadow var(--t) ease}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 14px 34px -18px rgba(var(--accent-rgb),.8)}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent-lite));color:var(--accent-ink);border-color:transparent}
+.btn.pri:hover{box-shadow:0 18px 40px -18px rgba(var(--accent-rgb),.95)}
+
+/* kpi */
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:34px 0 0}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;
+  transition:background-color var(--t) ease,border-color var(--t) ease}
+.kpi div:hover{background:var(--card2);border-color:var(--line2)}
+.kpi b{display:block;font-family:var(--mono);font-size:27px;line-height:1.15;color:#fff;letter-spacing:-.02em}
+.kpi span{display:block;margin-top:6px;font-size:13px;color:var(--muted);letter-spacing:.01em}
+
+/* sections */
+section{padding:56px 0;border-top:1px solid var(--line)}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 26px;flex-wrap:wrap}
+.sec-no{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.14em}
+.sec-head h2{flex:1 1 auto;min-width:220px}
+.sec-head p{margin:0;color:var(--muted);font-size:14px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;
+  transition:background-color var(--t) ease,border-color var(--t) ease,transform var(--t) ease}
+.card:hover{background:var(--card2);border-color:var(--line2);transform:translateY(-3px)}
+.card h3{margin:0 0 8px}
+.card p{margin:0;font-size:15.5px;color:var(--muted)}
+.card .tag{display:inline-block;margin-bottom:12px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;
+  color:var(--accent-soft);background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.24);border-radius:999px;padding:4px 10px}
+
+/* table */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;letter-spacing:.06em;color:var(--muted);font-weight:600;background:rgba(255,255,255,.03);white-space:nowrap}
 tr:last-child td{border-bottom:0}
-td strong{font-variant-numeric:tabular-nums}
-.note{margin:26px 0 0;padding:20px 22px;border-left:4px solid var(--accent);background:var(--card);border-radius:0 var(--radius) var(--radius) 0;
-  color:var(--ink-2);font-size:15.5px;line-height:1.7}
-.quote{padding:var(--space-5) 0}
-.quote blockquote{margin:0;padding:34px 36px;background:var(--ink);color:#f2f5f9;border-radius:26px;box-shadow:var(--shadow)}
-.quote p{margin:0 0 14px;font-family:Georgia,"Nanum Myeongjo","Noto Serif KR",serif;font-size:clamp(1.3rem,2.1vw,1.75rem);line-height:1.5;letter-spacing:-.02em}
-.quote footer{background:none;border:0;padding:0;color:#a9b3c2;font-size:14px}
-/* ── 푸터 ─────────────────────────────────────────────── */
-footer{background:#111318;color:#c9d0da;padding:56px 0 40px;margin-top:var(--space-5)}
-footer .cols{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:32px}
-footer .fh{margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9aa4b3}
-footer p{margin:0;color:#aeb7c4;font-size:15px;line-height:1.7}
-footer ul{list-style:none;margin:0;padding:0}
-footer li{margin:0}
-footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#e7ebf1;text-decoration:none;font-size:15px;transition:color .18s ease}
-footer a:hover{color:#fff}
-.legal{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;
-  margin-top:38px;padding-top:22px;border-top:1px solid #252a32;color:#98a2b1;font-size:14px}
-@keyframes pulse{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.hero .wrap > *{animation:rise .62s cubic-bezier(.2,.8,.2,1) both}
-.hero .wrap > *:nth-child(2){animation-delay:.08s}
-@media (max-width:1024px){
-  .hero .wrap{grid-template-columns:1fr;align-items:start}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  footer .cols{grid-template-columns:1fr 1fr}
-}
-@media (max-width:680px){
+td.num{font-family:var(--mono);color:#fff;white-space:nowrap}
+td .ok{color:#8ee3c0;font-family:var(--mono)}
+td .no{color:#f0a08a;font-family:var(--mono)}
+
+/* layers (interactive) */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px;
+  border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--fg2);font-size:14px;cursor:pointer;
+  transition:color var(--t) ease,background-color var(--t) ease,border-color var(--t) ease}
+.chip[aria-pressed="true"]{background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-rgb),.5);color:#fff}
+
+/* split */
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+.split>*, .hero-grid>*, .demo>*, .cards>*, .kpi>*{min-width:0}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+
+/* list */
+ul.clean{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.clean li{position:relative;padding:0 0 0 22px;color:var(--fg2)}
+ul.clean li::before{content:"";position:absolute;left:2px;top:11px;width:7px;height:7px;border-radius:2px;
+  background:var(--accent);transform:rotate(45deg)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:0}
+.meta div{padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.meta dt{font-size:12px;letter-spacing:.06em;color:var(--muted);font-family:var(--mono)}
+.meta dd{margin:5px 0 0;font-size:15.5px;color:#fff}
+
+.note{border:1px solid rgba(var(--accent2-rgb),.28);background:rgba(var(--accent2-rgb),.07);border-radius:14px;padding:16px 18px}
+.note p{margin:0;font-size:15.5px;color:#d8eee9}
+.warn{border:1px solid rgba(240,160,138,.30);background:rgba(240,160,138,.08)}
+.warn p{color:#f6ddd5}
+
+footer{border-top:1px solid var(--line);padding:44px 0 40px;margin-top:20px;background:rgba(0,0,0,.25)}
+.f-in{display:flex;flex-wrap:wrap;gap:26px;justify-content:space-between;align-items:flex-start}
+.f-links{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.f-links a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;
+  font-size:14px;color:var(--fg2);border:1px solid var(--line);transition:color var(--t) ease,border-color var(--t) ease,background-color var(--t) ease}
+.f-links a:hover{color:#fff;border-color:var(--accent)}
+.f-note{font-size:13.5px;color:var(--muted);max-width:52ch;line-height:1.8}
+.f-note b{color:var(--fg2)}
+
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#8ee3c0;display:inline-block;animation:pulse 2.4s ease-in-out infinite}
+
+@media (max-width:640px){
   body{font-size:17px}
-  .wrap{width:min(1160px,100% - 28px)}
-  .topbar .wrap{min-height:64px}
-  .topnav{gap:2px}
-  .topnav a{padding:0 10px;font-size:14px}
-  .topnav a.cta{padding:0 12px}
-  .hero{padding:44px 0 36px}
-  h1{font-size:clamp(2.1rem,9vw,2.8rem)}
-  .lead{font-size:17.5px}
-  .stats{grid-template-columns:1fr 1fr}
-  .grid,.steps{grid-template-columns:1fr}
-  footer .cols{grid-template-columns:1fr}
-  .quote blockquote{padding:26px 22px}
+  .hero{padding:44px 0 24px}
+  .wrap{padding:0 18px}
+  .lede{font-size:17.5px}
+  section{padding:42px 0}
 }
 @media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation:none!important;transition:none!important}
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* ── 이 사이트 팔레트: 오렌지 · 바이올렛 (앱 자체 팔레트) ─────────────── */
+:root{
+  --accent:#ff7a4d; --accent2:#b49bff; --accent-ink:#1a0a05;
+  --accent-rgb:255,122,77; --accent2-rgb:180,155,255;
+  --accent-soft:#ffc6ad; --accent-lite:#ffb094; --code:#ffe3d6;
+  --bg:#0a0710; --bg2:#0d0914;
+}
+body::before{background:
+  radial-gradient(48vw 44vh at 6% -8%,rgba(var(--accent-rgb),.22),transparent 62%),
+  radial-gradient(44vw 40vh at 94% 0%,rgba(var(--accent2-rgb),.18),transparent 60%),
+  linear-gradient(180deg,#0a0710 0%,#0d0914 55%,#0a0710 100%)}
+.top{background:rgba(10,7,16,.84)}
+
+.hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:32px;align-items:start}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.qcard{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:20px}
+.qcard h3{margin:0 0 4px;font-size:16px}
+.qcard .sub{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
+.qcard pre{margin-top:12px}
+
+/* 카드뉴스 미리보기 */
+.studio{display:grid;grid-template-columns:.9fr 1.1fr;gap:22px;align-items:start}
+@media (max-width:900px){.studio{grid-template-columns:1fr}}
+.pickrow{display:grid;gap:10px;margin:0 0 16px}
+.pickrow .lab{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);color:var(--fg2);font-size:14px;cursor:pointer;
+  transition:background-color var(--t) ease,border-color var(--t) ease,color var(--t) ease}
+.pill:hover{background:var(--card2);border-color:var(--line2)}
+.pill[aria-pressed="true"]{color:#fff;border-color:rgba(var(--accent-rgb),.65);background:rgba(var(--accent-rgb),.16)}
+.pill .dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+.canvas-frame{border:1px solid var(--line);border-radius:18px;padding:12px;background:rgba(255,255,255,.03)}
+.canvas{position:relative;width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;display:block;
+  box-shadow:0 30px 60px -40px #000}
+.canvas .bar{position:absolute;left:0;top:0;bottom:0;width:4%}
+.canvas .kick{position:absolute;left:6%;top:8%;font-family:var(--mono);font-size:11px;letter-spacing:.16em;opacity:.85}
+.canvas .ttl{position:absolute;left:6%;right:6%;top:26%;font-weight:800;letter-spacing:-.02em;line-height:1.16}
+.canvas .sub{position:absolute;left:6%;right:10%;bottom:12%;line-height:1.55}
+.canvas .num{position:absolute;right:5%;top:-4%;font-weight:900;line-height:1;opacity:.16}
+.canvas .mark{position:absolute;right:6%;bottom:8%;font-weight:900;opacity:.9}
+.canvas .meta{position:absolute;left:6%;bottom:4%;font-family:var(--mono);font-size:10px;letter-spacing:.1em;opacity:.7}
+.cap{margin:12px 0 0;font-size:13px;color:var(--muted);line-height:1.7}
+.swatch{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.swatch i{display:inline-block;width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.18)}
+
+.cat{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.cat li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;padding:11px 14px;
+  border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:14.5px;color:var(--fg2)}
+.cat li b{color:#fff;font-size:14.5px}
+.cat li .n{font-family:var(--mono);font-size:12px;color:var(--accent-lite);white-space:nowrap}
+.cat li .d{display:block;margin-top:2px;font-size:13px;color:var(--muted);line-height:1.6}
+@media (max-width:560px){.cat li{grid-template-columns:1fr}}
+.tree{font-family:"DejaVu Sans Mono",Consolas,Menlo,var(--mono);font-size:13.5px;line-height:1.9;
+  color:var(--fg2);white-space:pre-wrap;overflow-wrap:anywhere}
+.steps{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;padding:15px 16px 15px 58px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.steps li::before{counter-increment:s;content:"0" counter(s);position:absolute;left:16px;top:15px;
+  font-family:var(--mono);font-size:13px;color:var(--accent-lite)}
+.steps b{display:block;color:#fff;font-size:15.5px;margin-bottom:3px}
+.steps span{font-size:14px;color:var(--muted);line-height:1.65}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.chips span{display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border-radius:8px;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);font-family:var(--mono);font-size:11.5px;color:var(--fg2)}
+/* ── 공통 키트 스타일: KO/EN 토글 · 통합 자료 패키지 · 상태 토스트 ───────── */
+.head-lead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lang{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.30)}
+.lang button{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:44px;padding:0 11px;
+  border:1px solid transparent;border-radius:9px;background:none;color:var(--muted);font-family:var(--mono);
+  font-size:12.5px;font-weight:700;letter-spacing:.06em;cursor:pointer;font-family:var(--mono);
+  transition:color var(--t) ease,background-color var(--t) ease,border-color var(--t) ease}
+.lang button:hover{color:#fff}
+.lang button[aria-pressed="true"]{color:#fff;background:rgba(227,182,114,.20);border-color:rgba(227,182,114,.48)}
+
+.pkgbar{display:grid;gap:12px;justify-items:start;margin:0 0 18px}
+.pkgbar .btn{max-width:100%;overflow-wrap:anywhere;text-align:left}
+@media (max-width:560px){.pkgbar{justify-items:stretch}.pkgbar .btn{width:100%}}
+.pkg-hint{margin:0;font-size:13.5px;line-height:1.65;color:var(--muted);max-width:56ch}
+.pkg-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.pkg-list li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline;padding:12px 14px;
+  border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:14.5px;color:var(--fg2)}
+.pkg-list li b{color:#fff;font-weight:700;font-size:14.5px}
+.pkg-list li .sz{font-family:var(--mono);font-size:11.5px;color:var(--accent);white-space:nowrap}
+.pkg-list li .pd{display:block;margin-top:2px;font-size:13px;color:var(--muted);line-height:1.6}
+@media (max-width:560px){.pkg-list li{grid-template-columns:1fr}}
+
+/* 모바일 상단 바: 브랜드 + 언어 토글 한 줄, 메뉴는 가로 스크롤 한 줄 */
+@media (max-width:680px){
+  .top .in{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;min-height:0;padding-top:6px;padding-bottom:6px}
+  .head-lead{display:contents}
+  .brand{grid-column:1;grid-row:1}
+  .lang{grid-column:2;grid-row:1}
+  .nav{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{flex:0 0 auto}
+  main section{scroll-margin-top:118px}
+}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:90;width:calc(100% - 32px);max-width:600px;
+  padding:14px 18px;border-radius:14px;border:1px solid rgba(143,211,199,.55);background:#0c1512;color:#d8eee9;
+  font-size:14.5px;line-height:1.6;box-shadow:0 22px 60px -24px #000;
+  opacity:0;pointer-events:none;transition:opacity .2s ease}
+.toast[data-show="true"]{opacity:1}
+.toast[data-ok="false"]{border-color:rgba(240,160,138,.6);background:#1a110f;color:#f6ddd5}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="#top"><span class="mark">S</span>SocialOS</a>
-    <nav class="topnav" aria-label="주요 메뉴">
-      <a href="#features">기능</a>
-      <a href="#story">구성</a>
-      <a href="#facts">실측</a>
-      <a class="cta" href="https://github.com/changgi/socialos">GitHub</a>
+<a class="skip" href="#main" data-i18n="skip">본문으로 건너뛰기</a>
+
+<header class="top">
+  <div class="wrap in">
+    <div class="head-lead">
+      <a class="brand" href="#top"><span class="mk" aria-hidden="true">◑</span> SocialOS</a>
+      <div class="lang" role="group" aria-label="Language / 언어" data-i18n-aria="langLabel">
+        <button type="button" data-lang-btn="ko" aria-pressed="true">KO</button>
+        <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <nav class="nav" aria-label="주요 항목" data-i18n-aria="navLabel">
+      <a href="#why" data-i18n="nav.why">무엇인가</a>
+      <a href="#studio" data-i18n="nav.demo">카드뉴스</a>
+      <a href="#stack" data-i18n="nav.stack">구성</a>
+      <a href="#measure" data-i18n="nav.measure">실측</a>
+      <a href="#run" data-i18n="nav.run">설치</a>
+      <a href="#bundle" data-i18n="nav.bundle">자료 패키지</a>
+      <a href="https://github.com/changgi/socialos">GitHub</a>
     </nav>
   </div>
 </header>
+
 <main id="main">
-  <section class="hero" id="top">
-    <div class="wrap">
-      <div>
-        <p class="eyebrow"><span class="dot"></span>AI SOCIAL · CARD NEWS · CONTENT OPS</p>
-        <h1>전략에서 카드뉴스까지,<br>한 화면에서 끝냅니다</h1>
-        <p class="lead">감사·캘린더·훅·인게이지먼트·브랜드·세일즈·성장, 일곱 도구가 같은 작업대에 앉아 있습니다. AI가 만든 문장을 캔버스 편집기에서 다듬고, 30일 캘린더에 바로 얹습니다.</p>
-        <div class="hero-cta">
-          <a class="btn primary" href="#features">무엇을 하는가</a>
-          <a class="btn ghost" href="https://github.com/changgi/socialos">코드 보기</a>
-        </div>
-        <ul class="stats"><li><strong>14,331</strong><span>줄 TypeScript</span></li>
-<li><strong>7</strong><span>전략 도구</span></li>
-<li><strong>18</strong><span>업적 배지</span></li>
-<li><strong>1</strong><span>화면</span></li></ul>
-      </div>
-      <aside class="hero-card">
-        <h2>Quick start</h2>
-        <p>Python 3.10+ · FastAPI 서버 하나와 정적 앱 하나로 돕니다.</p>
-        <div class="terminal"><span class="c"># 설치</span><br>pip install -r requirements.txt<br>cp .env.example .env<br><span class="c"># 실행</span><br><span class="p">python server.py</span><br><span class="c"># → http://localhost:8000</span></div>
-        <p class="cardfoot">구성 · FastAPI / TypeScript SPA / Canvas editor / Anthropic</p>
-      </aside>
-    </div>
-  </section>
-
-  <section id="features">
-    <div class="wrap">
-      <p class="kicker">Capabilities</p>
-      <h2>일곱 개의 도구, 하나의 흐름</h2>
-      <p class="section-lead">도구를 따로 쓰지 않도록 결과가 다음 도구의 입력이 됩니다. 오늘 만든 전략이 이번 달 캘린더와 카드뉴스로 이어집니다.</p>
-      <div class="grid"><article class="card"><span class="num">01</span><h3>소셜 미디어 감사</h3><p>현재 채널의 위치를 진단하고, 무엇을 먼저 고쳐야 하는지 우선순위로 정리합니다.</p></article>
-<article class="card"><span class="num">02</span><h3>30일 콘텐츠 캘린더</h3><p>한 달치 주제·형식·발행일을 짜고, 리마인더와 콘텐츠 캘린더 뷰로 관리합니다.</p></article>
-<article class="card"><span class="num">03</span><h3>바이럴 훅 생성기</h3><p>첫 문장에서 멈추게 만드는 훅을 여러 각도로 뽑아 A/B로 비교합니다.</p></article>
-<article class="card"><span class="num">04</span><h3>카드뉴스 에디터</h3><p>캔버스 위에서 제목·본문 타이포, 자간, 그림자 프리셋, 자동 크기 맞춤을 조절하고 이미지로 내보냅니다.</p></article>
-<article class="card"><span class="num">05</span><h3>브랜드·세일즈·성장</h3><p>퍼스널 브랜드 서사, 세일즈 카피, 성장 실험을 각각의 도구로 분리해 실행합니다.</p></article>
-<article class="card"><span class="num">06</span><h3>기록과 분석</h3><p>히스토리·비교·즐겨찾기, 도구별 사용 분포와 성과 패턴을 한눈에 봅니다.</p></article></div>
-      <p class="note">API 키는 .env.example의 자리표시자로만 안내하며, 저장소에는 어떤 키도 들어 있지 않습니다. 브라우저에 입력한 키는 서버로만 전달되고 파일로 남기지 않습니다.</p>
-    </div>
-  </section>
-
-  <section class="band" id="story">
-    <div class="wrap">
-      <p class="kicker">How it works</p>
-      <h2>오늘의 한 편이 만들어지는 순서</h2>
-      <p class="section-lead">프로필을 한 번 적어 두면, 이후 모든 도구가 같은 브랜드 목소리를 기억합니다.</p>
-      <ol class="steps"><li><span class="s">STEP 1</span><strong>프로필</strong><p>채널·타깃·톤을 적어 브랜드 기준을 세웁니다.</p></li>
-<li><span class="s">STEP 2</span><strong>전략</strong><p>일곱 도구 중 필요한 것을 골라 AI 전략을 생성합니다.</p></li>
-<li><span class="s">STEP 3</span><strong>편집</strong><p>카드뉴스 에디터에서 문장과 타이포를 다듬고 이미지로 뽑습니다.</p></li>
-<li><span class="s">STEP 4</span><strong>발행</strong><p>30일 캘린더에 얹고 리마인더로 발행 리듬을 유지합니다.</p></li></ol>
-    </div>
-  </section>
-
-  <section id="facts">
-    <div class="wrap">
-      <p class="kicker">Measured</p>
-      <h2>앱의 실제 크기</h2>
-      <p class="section-lead">패키지 안의 파일을 직접 센 값입니다. 한 파일에 기능이 몰려 있어 숫자가 큽니다.</p>
-      <div class="tablewrap"><table><thead><tr><th>파일</th><th>줄 수</th><th>역할</th></tr></thead><tbody><tr><td>static/app.ts</td><td><strong>14,331줄</strong></td><td>화면·상태·도구·에디터 전체 로직</td></tr><tr><td>static/app.js</td><td><strong>16,664줄</strong></td><td>브라우저에서 도는 컴파일 결과</td></tr><tr><td>static/styles.css</td><td><strong>351줄</strong></td><td>다크 테마 디자인 시스템</td></tr><tr><td>server.py</td><td><strong>223줄</strong></td><td>FastAPI · Anthropic 프록시</td></tr><tr><td>전략 도구</td><td><strong>7종</strong></td><td>감사·캘린더·훅·인게이지먼트·브랜드·세일즈·성장</td></tr><tr><td>업적</td><td><strong>18종</strong></td><td>연속 사용·목표 달성·탐색 보상</td></tr></tbody></table></div>
-    </div>
-  </section>
-
-  <section class="quote">
-    <div class="wrap">
-      <blockquote>
-        <p>“좋은 글을 쓰는 것과 매일 올리는 것은 다른 일이다. 후자를 자동화하려고 만들었다.”</p>
-        <footer>— SocialOS v11, 2026-03-15</footer>
-      </blockquote>
-    </div>
-  </section>
-</main>
-<footer>
+<section class="hero" id="top">
   <div class="wrap">
-    <div class="cols">
+    <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span><span data-i18n="hero.eb">AI SOCIAL · CARD NEWS · CONTENT OPS</span></span>
+    <div class="hero-grid">
       <div>
-        <p class="fh">SocialOS</p>
-        <p>AI 소셜 미디어 운영 작업대. Claude 웹세션(2026년 3월)의 SocialOS v11을 정리해 공개했습니다.</p>
+        <h1 data-i18n-html="hero.h1">전략에서 카드뉴스까지,<br><em>한 화면</em>에서 끝냅니다</h1>
+        <p class="lede" data-i18n-html="hero.lede">소셜 미디어 운영은 “글 잘 쓰기”가 아니라 <strong>매일 올리기</strong>입니다. 전략을 세우고, 카드뉴스를 만들고, 한 달 캘린더에 얹고, 성과를 보는 일이 서로 다른 도구에 흩어져 있으면 며칠 만에 무너집니다. SocialOS는 그 네 단계를 한 화면에 붙였습니다 — 전략 도구 일곱, 캔버스 에디터, 30일 캘린더, 기록과 분석.</p>
+        <div class="ctas">
+          <a class="btn pri" href="#studio" data-i18n="hero.c1">카드뉴스 미리보기</a>
+          <a class="btn" href="#stack" data-i18n="hero.c2">도구 7종 구성</a>
+          <button class="btn" type="button" data-pkg data-i18n="hero.c3">통합 자료 패키지 (.zip)</button>
+          <a class="btn" href="#measure" data-i18n="hero.c4">실측 숫자</a>
+        </div>
       </div>
-      <div>
-        <p class="fh">바로가기</p>
-        <ul>
-          <li><a href="https://github.com/changgi/socialos">GitHub 저장소</a></li>
-          <li><a href="#features">핵심 기능</a></li>
-          <li><a href="#facts">실측 지표</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="fh">정보</p>
-        <ul>
-          <li><a href="https://github.com/changgi/socialos#보안마스킹-노트">보안·마스킹</a></li><li><a href="#facts">실측 기준</a></li>
-          <li><a href="mailto:warpies@gmail.com">문의</a></li>
-        </ul>
+      <div class="qcard">
+        <h3 data-i18n="hero.qh">빠른 시작</h3>
+        <p class="sub" data-i18n="hero.qs">Python 3.10+ · FastAPI 서버 하나와 정적 앱 하나로 돕니다.</p>
+<pre><code data-i18n="hero.code"># 설치
+pip install -r requirements.txt
+cp .env.example .env
+# 실행
+python server.py
+# → http://localhost:8000</code></pre>
       </div>
     </div>
-    <div class="legal">
-      <span>© 2026 송창기 · SocialOS</span>
-      <span>출처: Claude 웹세션 산출물 2026-03-15 · 정리 2026-12-06</span>
-      <span>v11.0.0 · 최종 갱신 2026-12-06</span>
+    <div class="kpi">
+      <div><b>7</b><span data-i18n="kpi1">전략 도구 (감사·캘린더·훅·인게이지먼트·브랜드·세일즈·성장)</span></div>
+      <div><b>29</b><span data-i18n="kpi2">카드뉴스 레이아웃 프리셋</span></div>
+      <div><b>14,331</b><span data-i18n="kpi3">줄 TypeScript (static/app.ts)</span></div>
+      <div><b>18</b><span data-i18n="kpi4">업적 배지 (연속·목표·탐색)</span></div>
     </div>
   </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">01</span><h2 data-i18n="s1.h">왜 작업대 하나인가</h2><p data-i18n="s1.sub">도구가 흩어지면 운영이 끊깁니다</p></div>
+    <div class="cards">
+      <div class="card"><span class="tag" data-i18n="s1.c1t">문제</span><h3 data-i18n="s1.c1h">네 단계가 네 개의 도구에</h3><p data-i18n="s1.c1p">전략 문서, 캔버스, 캘린더, 분석 대시보드가 각각 다른 곳에 있으면 오늘 만든 전략이 내일의 게시물로 이어지지 않습니다.</p></div>
+      <div class="card"><span class="tag" data-i18n="s1.c2t">설계</span><h3 data-i18n="s1.c2h">결과가 다음 도구의 입력이 된다</h3><p data-i18n="s1.c2p">감사 결과가 캘린더의 근거가 되고, 캘린더의 주제가 훅과 카드뉴스로 이어집니다. 프로필은 한 번 적으면 모든 도구가 같은 목소리를 기억합니다.</p></div>
+      <div class="card"><span class="tag" data-i18n="s1.c3t">도구</span><h3 data-i18n="s1.c3h">문장은 AI가, 마감은 캔버스가</h3><p data-i18n="s1.c3p">AI가 만든 문장을 그대로 올리지 않습니다. 캔버스에서 타이포·자간·그림자를 다듬고 규격에 맞춰 PNG로 내보낸 뒤 캘린더에 얹습니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="studio">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">02</span><h2 data-i18n="s2.h">테마와 레이아웃을 바꿔 보세요</h2><p data-i18n="s2.sub">앱의 실제 프리셋 값으로 그린 미리보기</p></div>
+    <p data-i18n-html="s2.lead">색은 앱의 테마 12종 중 넷, 배치는 레이아웃 29종 중 셋을 그대로 옮겼습니다. 값은 <code>static/app.ts</code>의 <code>THEMES</code>·<code>LAYOUTS</code> 정의에서 읽습니다.</p>
+    <div class="studio">
+      <div>
+        <div class="pickrow">
+          <span class="lab" data-i18n="s2.lab1">테마</span>
+          <div class="pills" role="group" aria-label="테마" data-i18n-aria="s2.lab1" id="themePills"></div>
+        </div>
+        <div class="pickrow">
+          <span class="lab" data-i18n="s2.lab2">레이아웃</span>
+          <div class="pills" role="group" aria-label="레이아웃" data-i18n-aria="s2.lab2" id="layoutPills"></div>
+        </div>
+        <div class="note"><p data-i18n="s2.note">미리보기는 CSS로 그린 근사입니다. 실제 앱은 캔버스에 그리고, 규격 16종(인스타 정방형·스토리·A4·명함 등)과 폰트 14종, 자간·행간·그림자 프리셋까지 조절합니다.</p></div>
+        <p class="cap" id="cvCap"></p>
+        <div class="swatch" id="cvSwatch"></div>
+      </div>
+      <div>
+        <div class="canvas-frame">
+          <div class="canvas" id="cv" role="img" aria-label="카드뉴스 미리보기">
+            <div class="bar" id="cvBar"></div>
+            <div class="kick" id="cvKick">CARD NEWS · 01</div>
+            <div class="ttl" id="cvTtl"></div>
+            <div class="sub" id="cvSub"></div>
+            <div class="num" id="cvNum">01</div>
+            <div class="meta" id="cvMeta">1080 × 1080</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">03</span><h2 data-i18n="s3.h">일곱 도구, 하나의 흐름</h2><p data-i18n="s3.sub">도구마다 입력 항목과 프롬프트가 다릅니다</p></div>
+    <div class="tw">
+      <table>
+        <thead><tr><th data-i18n="s3.th1">번호</th><th data-i18n="s3.th2">도구</th><th data-i18n="s3.th3">태그</th><th data-i18n="s3.th4">하는 일</th><th data-i18n="s3.th5">입력 · 템플릿</th></tr></thead>
+        <tbody id="toolTable"></tbody>
+      </table>
+    </div>
+    <div class="split" style="margin-top:20px">
+      <div>
+        <h3 style="margin:0 0 10px" data-i18n="s3.ph">에디터 프리셋</h3>
+        <ul class="cat">
+          <li><span><b data-i18n="s3.p1">규격</b><span class="d" data-i18n="s3.p1d">인스타 정방형·세로·가로, 스토리, X, 페이스북, 링크드인, 핀터레스트, 유튜브, A4, 명함</span></span><span class="n">16</span></li>
+          <li><span><b data-i18n="s3.p2">테마</b><span class="d" data-i18n="s3.p2d">다크·라이트·미드나잇·선셋·포레스트·오션·페이퍼·네온·체리·골드·모노크롬·빈티지</span></span><span class="n">12</span></li>
+          <li><span><b data-i18n="s3.p3">레이아웃</b><span class="d" data-i18n="s3.p3d">클린·히어로·스플릿·빅타입·글래스·매거진·터미널·포스터·타임라인·비교·FAQ 등</span></span><span class="n">29</span></li>
+          <li><span><b data-i18n="s3.p4">폰트</b><span class="d" data-i18n="s3.p4d">DM Sans·Noto Sans KR·Black Han Sans·Playfair·Bebas·IBM Plex Mono 등</span></span><span class="n">14</span></li>
+          <li><span><b data-i18n="s3.p5">업적</b><span class="d" data-i18n="s3.p5d">연속 사용·전략 개수·즐겨찾기·목표·태그·버전 재생성</span></span><span class="n">18</span></li>
+        </ul>
+        <div class="chips" id="layoutChips"></div>
+      </div>
+      <div>
+        <h3 style="margin:0 0 10px" data-i18n="s3.treeh">저장소 구조</h3>
+        <div class="tw" style="padding:16px">
+          <div class="tree" data-i18n="s3.tree">socialos/
+├── server.py            FastAPI · Anthropic 프록시 (223행)
+├── static/
+│   ├── index.html       앱 셸
+│   ├── app.ts           전체 로직 (14,331행)
+│   ├── app.js           컴파일 결과 (16,664행)
+│   └── styles.css       디자인 시스템 (351행)
+├── requirements.txt     fastapi · uvicorn · anthropic · dotenv
+├── setup.bat · run.bat · run.sh
+└── tsconfig.json</div>
+        </div>
+        <div class="note" style="margin-top:14px"><p data-i18n="s3.note">저장소에 API 키가 없습니다. .env.example은 자리표시자이고, 앱은 입력한 키를 서버 메모리에서만 쓰며 파일로 남기지 않습니다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="measure">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">04</span><h2 data-i18n="s4.h">앱의 실제 크기</h2><p data-i18n="s4.sub">파일을 직접 센 값 — 한 파일에 기능이 몰려 있습니다</p></div>
+    <div class="tw">
+      <table>
+        <thead><tr><th data-i18n="s4.th1">파일</th><th data-i18n="s4.th2">줄 수</th><th data-i18n="s4.th3">역할</th></tr></thead>
+        <tbody>
+          <tr><td><code>static/app.ts</code></td><td class="num">14,331</td><td data-i18n="s4.r1">화면·상태·도구·에디터 전체 로직</td></tr>
+          <tr><td><code>static/app.js</code></td><td class="num">16,664</td><td data-i18n="s4.r2">브라우저에서 도는 컴파일 결과</td></tr>
+          <tr><td><code>static/styles.css</code></td><td class="num">351</td><td data-i18n="s4.r3">다크 테마 디자인 시스템</td></tr>
+          <tr><td><code>server.py</code></td><td class="num">223</td><td data-i18n="s4.r4">FastAPI · Anthropic 프록시</td></tr>
+          <tr><td data-i18n="s4.r5n">추적 파일</td><td class="num">17</td><td data-i18n="s4.r5">앱·설정·설치 스크립트 포함</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="split" style="margin-top:18px">
+      <div class="warn note"><p data-i18n-html="s4.n1"><strong>한 파일에 14,331줄</strong> — 도구·에디터·업적·분석이 <code>app.ts</code> 하나에 들어 있습니다. 시작하기는 쉽지만, 기능을 나눠 붙이려면 파일을 쪼개는 일이 먼저입니다. 이 페이지는 그 구조를 숨기지 않고 적었습니다.</p></div>
+      <div class="note"><p data-i18n-html="s4.n2"><strong>키와 데이터</strong> — 서버는 키를 받아 Anthropic에 전달하는 프록시이고, 저장은 브라우저 <code>localStorage</code>입니다. 기록·즐겨찾기·업적은 그 브라우저에만 남고 서버로 모이지 않습니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="run">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">05</span><h2 data-i18n="s5.h">설치에서 첫 카드까지</h2><p data-i18n="s5.sub">서버 하나, 정적 앱 하나</p></div>
+    <div class="split">
+      <div>
+        <ul class="steps">
+          <li><b data-i18n="s5.s1h">설치</b><span data-i18n="s5.s1d">pip install -r requirements.txt — fastapi·uvicorn·anthropic·dotenv 네 개면 끝납니다.</span></li>
+          <li><b data-i18n="s5.s2h">키</b><span data-i18n="s5.s2d">.env.example을 .env로 복사하고 ANTHROPIC_API_KEY를 채웁니다. .env는 .gitignore로 제외됩니다.</span></li>
+          <li><b data-i18n="s5.s3h">실행</b><span data-i18n="s5.s3d">python server.py → http://localhost:8000. Windows는 run.bat, macOS·Linux는 run.sh도 있습니다.</span></li>
+          <li><b data-i18n="s5.s4h">첫 카드</b><span data-i18n="s5.s4d">프로필을 적고 도구를 고른 뒤, 카드뉴스 에디터에서 규격과 테마를 정해 PNG로 내보냅니다.</span></li>
+        </ul>
+      </div>
+      <div>
+<pre><code data-i18n="s5.code"># 설치
+pip install -r requirements.txt
+cp .env.example .env
+# ANTHROPIC_API_KEY=sk-ant-...
+# 실행
+python server.py
+# → http://localhost:8000
+
+# Windows
+setup.bat && run.bat</code></pre>
+        <div class="note" style="margin-top:14px"><p data-i18n="s5.note">앱은 한 화면짜리 SPA입니다. 서버를 세우지 않아도 정적 파일을 열어 에디터와 기록을 쓸 수 있지만, AI 전략 생성에는 프록시 서버와 키가 필요합니다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="bundle">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">06</span><h2 data-i18n="pkg.h">도구·프리셋·업적을 한 번에</h2><p data-i18n="pkg.sub">파일은 이 브라우저 안에서 만들어지고, 밖으로 나가지 않습니다</p></div>
+    <div class="split">
+      <div>
+        <p data-i18n="pkg.lead">안내문·프로젝트 요약(Word에서 열리는 .doc)·전략 도구 7종의 입력 항목과 템플릿·에디터 프리셋 전체(규격 16·테마 12·레이아웃 29·폰트 14)·업적 18종 조건을 ZIP 하나로 묶었습니다. 압축하지 않고(store) 담아 어떤 압축 프로그램에서도 열립니다.</p>
+        <div class="pkgbar">
+          <button class="btn pri" type="button" data-pkg><span aria-hidden="true">🗜️</span> <span data-i18n="pkg.btn">통합 자료 패키지 내려받기 (.zip)</span></button>
+          <p class="pkg-hint" data-pkg-hint>파일 5종 · ZIP·CRC 자기검사 후 저장 · 외부 전송 0B</p>
+        </div>
+        <div class="note"><p data-i18n="pkg.note">프리셋 값(규격 픽셀, 테마 색상, 레이아웃 이름)은 저장소 정의에서 그대로 뽑았습니다. API 키와 작성한 콘텐츠는 어느 파일에도 들어 있지 않습니다.</p></div>
+      </div>
+      <div>
+        <ul class="pkg-list">
+          <li><span><b data-i18n="pfn1">00-안내.txt</b><span class="pd" data-i18n="pf1">수록 범위, 읽는 법, 수치의 출처</span></span><span class="sz">TXT</span></li>
+          <li><span><b data-i18n="pfn2">01-프로젝트-요약.doc</b><span class="pd" data-i18n="pf2">문제·구조·실측·한계 — Word·한글에서 열림</span></span><span class="sz">DOC</span></li>
+          <li><span><b data-i18n="pfn3">02-전략-도구-7.csv</b><span class="pd" data-i18n="pf3">번호·도구·태그·설명·입력 항목·템플릿</span></span><span class="sz">CSV</span></li>
+          <li><span><b data-i18n="pfn4">03-에디터-프리셋.csv</b><span class="pd" data-i18n="pf4">규격 16 · 테마 12 · 레이아웃 29 · 폰트 14</span></span><span class="sz">CSV</span></li>
+          <li><span><b data-i18n="pfn5">04-업적-18.csv</b><span class="pd" data-i18n="pf5">업적 18종의 조건</span></span><span class="sz">CSV</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap f-in">
+    <div>
+      <p class="f-note" data-i18n-html="foot.note"><b>SocialOS</b> — AI 소셜 미디어 운영 작업대 (FastAPI · TypeScript SPA · Canvas editor)<br>
+      전략 도구 7 · 레이아웃 29 · 테마 12 · 규격 16 · 폰트 14 · 업적 18<br>
+      v11.0.0 · 2026-12-06 공개 · 출처: 2026-03-15 Claude 웹세션 산출물 · MIT</p>
+    </div>
+    <nav class="f-links" aria-label="바닥글 링크" data-i18n-aria="footLabel">
+      <a href="https://github.com/changgi/socialos" data-i18n="foot.l1">저장소</a>
+      <a href="https://changgi.archives.ai.kr/" data-i18n="foot.l2">포트폴리오</a>
+      <a href="https://socialos.archives.ai.kr/" data-i18n="foot.l3">이 사이트</a>
+      <a href="#top" data-i18n="foot.l4">맨 위로</a>
+    </nav>
+  </div>
+  <div class="wrap"><p class="f-note" style="margin-top:18px" data-i18n="foot.copy">© 2026 송창기. 줄 수·프리셋 수는 공개 저장소에서 센 값이며, 한 파일에 기능이 몰린 구조도 그대로 적었습니다.</p></div>
 </footer>
+
+<div class="toast" id="pkgToast" role="status" aria-live="polite" data-show="false"></div>
+
+<script>
+window.SITE_DATA = {"tools":[{"id":"audit","no":"01","title":"소셜 미디어 감사","tag":"진단","desc":"시간당 $500 전문가가 계정을 완전 해부","fields":[{"key":"brand","label":"이름/브랜드명"},{"key":"niche","label":"니치/분야"},{"key":"platforms","label":"사용 플랫폼"},{"key":"followers","label":"팔로워 수"},{"key":"engagement","label":"평균 인게이지먼트"},{"key":"goal","label":"콘텐츠 목표"},{"key":"audience","label":"타깃 오디언스"}],"templates":2,"prompt_head":"You are a world class social media manager charging $500/hr. Korean, rich markdown."},{"id":"calendar","no":"02","title":"30일 콘텐츠 캘린더","tag":"기획","desc":"팔로워를 구매자로 전환하는 30일 시스템","fields":[{"key":"niche","label":"니치/분야"},{"key":"platform","label":"플랫폼"},{"key":"audience","label":"타깃 오디언스"},{"key":"offer","label":"상품/서비스"},{"key":"voice","label":"브랜드 보이스"},{"key":"frequency","label":"주당 게시 횟수"}],"templates":1,"prompt_head":"You are a senior content strategist. Korean, rich markdown."},{"id":"hooks","no":"03","title":"바이럴 훅 생성기","tag":"카피","desc":"2초 안에 스크롤을 멈추게 만드는 훅 20개","fields":[{"key":"niche","label":"니치/분야"},{"key":"audience","label":"타깃 오디언스"},{"key":"platform","label":"플랫폼"},{"key":"topic","label":"게시물 주제"},{"key":"emotion","label":"원하는 감정 반응"}],"templates":1,"prompt_head":"You are the best hook writer online. Korean."},{"id":"engagement","no":"04","title":"인게이지먼트 폭발","tag":"커뮤니티","desc":"구경꾼을 열렬한 팬으로 바꾸는 전략","fields":[{"key":"platform","label":"플랫폼"},{"key":"niche","label":"니치/분야"},{"key":"rate","label":"현재 인게이지먼트율"},{"key":"audience","label":"타깃 오디언스"}],"templates":1,"prompt_head":"You are a community growth expert. Korean, rich markdown."},{"id":"brand","no":"05","title":"퍼스널 브랜드","tag":"전략","desc":"보이지 않는 존재에서 업계 아이콘으로","fields":[{"key":"name","label":"이름"},{"key":"niche","label":"니치/분야"},{"key":"background","label":"배경 & 스토리"},{"key":"skills","label":"기술 & 전문성"},{"key":"audience","label":"타깃 오디언스"},{"key":"goal","label":"알려지고 싶은 것"},{"key":"diff","label":"차별점"}],"templates":1,"prompt_head":"You are a personal branding strategist. Korean, rich markdown."},{"id":"sales","no":"06","title":"세일즈 콘텐츠","tag":"수익","desc":"강요 없이 자연스럽게 판매하는 콘텐츠 공식","fields":[{"key":"product","label":"상품/서비스"},{"key":"customer","label":"타깃 고객"},{"key":"pain","label":"고통 포인트"},{"key":"desire","label":"진짜 원하는 것"},{"key":"objections","label":"구매 거절 이유 TOP 3"},{"key":"platform","label":"플랫폼"},{"key":"conversion","label":"현재 전환율"}],"templates":1,"prompt_head":"You are a conversion copywriter. Korean, rich markdown."},{"id":"growth","no":"07","title":"성장 가속기","tag":"성장","desc":"2026년 알고리즘을 완전히 해킹하는 90일 전략","fields":[{"key":"platform","label":"플랫폼"},{"key":"niche","label":"니치/분야"},{"key":"followers","label":"현재 팔로워 수"},{"key":"frequency","label":"게시 빈도"},{"key":"format","label":"콘텐츠 형식"},{"key":"challenge","label":"가장 큰 걸림돌"}],"templates":1,"prompt_head":"You are a platform algorithm expert. Korean, rich markdown."}],"achievements":[{"id":"first_strategy","title":"첫 전략","desc":"첫 번째 전략을 생성했습니다"},{"id":"five_strategies","title":"전략 5개","desc":"전략을 5개 이상 생성했습니다"},{"id":"twenty_strategies","title":"전략 20개","desc":"전략을 20개 이상 생성했습니다"},{"id":"fifty_strategies","title":"전략 50개","desc":"전략을 50개 이상 생성했습니다"},{"id":"all_tools","title":"풀코스","desc":"7가지 도구를 모두 사용했습니다"},{"id":"streak_3","title":"3일 연속","desc":"3일 연속 전략을 생성했습니다"},{"id":"streak_7","title":"7일 연속","desc":"7일 연속 전략을 생성했습니다"},{"id":"streak_30","title":"30일 연속","desc":"30일 연속 전략을 생성했습니다"},{"id":"first_fav","title":"첫 즐겨찾기","desc":"전략을 즐겨찾기에 추가했습니다"},{"id":"ten_favs","title":"큐레이터","desc":"즐겨찾기 10개를 모았습니다"},{"id":"first_goal","title":"목표 설정","desc":"첫 번째 목표를 설정했습니다"},{"id":"goal_done","title":"목표 달성","desc":"첫 번째 목표를 달성했습니다"},{"id":"power_user","title":"파워유저","desc":"총 글자수 100,000자를 넘었습니다"},{"id":"night_owl","title":"야행성","desc":"자정 이후에 전략을 생성했습니다"},{"id":"early_bird","title":"얼리버드","desc":"오전 6시 이전에 전략을 생성했습니다"},{"id":"version_master","title":"버전 마스터","desc":"전략을 5회 이상 재생성했습니다"},{"id":"tagger","title":"태그 달인","desc":"태그를 10개 이상 사용했습니다"},{"id":"profile_set","title":"정체성 확립","desc":"프로필을 완성했습니다"}],"fonts":[{"id":"dm","name":"DM Sans","cat":"모던"},{"id":"noto","name":"Noto Sans KR","cat":"한국어"},{"id":"blackhan","name":"Black Han Sans","cat":"한국어"},{"id":"playfair","name":"Playfair Display","cat":"세리프"},{"id":"georgia","name":"Georgia","cat":"세리프"},{"id":"bebas","name":"Bebas Neue","cat":"디스플레이"},{"id":"unbounded","name":"Unbounded","cat":"디스플레이"},{"id":"archivo","name":"Archivo Black","cat":"디스플레이"},{"id":"syne","name":"Syne","cat":"모던"},{"id":"space","name":"Space Grotesk","cat":"모던"},{"id":"righteous","name":"Righteous","cat":"펀"},{"id":"caveat","name":"Caveat (손글씨)","cat":"손글씨"},{"id":"ibm","name":"IBM Plex Mono","cat":"모노"},{"id":"impact","name":"Impact","cat":"디스플레이"}],"sizes":[{"id":"sq_sm","name":"정방형 800","cat":"화면","w":800,"h":800},{"id":"16_9","name":"16:9","cat":"화면","w":960,"h":540},{"id":"pres","name":"프레젠테이션","cat":"화면","w":1280,"h":720},{"id":"banner","name":"배너(가로)","cat":"화면","w":1200,"h":400},{"id":"ig_sq","name":"인스타 정방형","cat":"SNS","w":1080,"h":1080},{"id":"ig_pt","name":"인스타 세로","cat":"SNS","w":1080,"h":1350},{"id":"ig_ls","name":"인스타 가로","cat":"SNS","w":1080,"h":608},{"id":"story","name":"스토리/릴스","cat":"SNS","w":1080,"h":1920},{"id":"tw","name":"X / 트위터","cat":"SNS","w":1200,"h":675},{"id":"fb","name":"페이스북","cat":"SNS","w":1200,"h":630},{"id":"li","name":"링크드인","cat":"SNS","w":1200,"h":627},{"id":"pin","name":"핀터레스트","cat":"SNS","w":1000,"h":1500},{"id":"yt","name":"유튜브 썸네일","cat":"SNS","w":1280,"h":720},{"id":"a4v","name":"A4 세로","cat":"인쇄","w":794,"h":1123},{"id":"a4h","name":"A4 가로","cat":"인쇄","w":1123,"h":794},{"id":"card","name":"명함","cat":"인쇄","w":1050,"h":600}],"themes":[{"id":"dark","name":"다크","emoji":"🌑","bg":"#0a0a0a","bg2":"#111118","head":"#ffffff","body2":"#aaaaaa","accent":"#FF3CAC"},{"id":"light","name":"라이트","emoji":"☀️","bg":"#f9f7f2","bg2":"#ece8df","head":"#0a0a0a","body2":"#555555","accent":"#e02080"},{"id":"night","name":"미드나잇","emoji":"🌌","bg":"#040d1e","bg2":"#071630","head":"#e8eeff","body2":"#7788bb","accent":"#7B61FF"},{"id":"sunset","name":"선셋","emoji":"🌅","bg":"#1a0510","bg2":"#300818","head":"#ffe8cc","body2":"#cc9977","accent":"#FF8C42"},{"id":"forest","name":"포레스트","emoji":"🌿","bg":"#060f08","bg2":"#0a1a0c","head":"#d0ffe0","body2":"#7aaa88","accent":"#00D4AA"},{"id":"ocean","name":"오션","emoji":"🌊","bg":"#020d18","bg2":"#041828","head":"#d0f4ff","body2":"#66aacc","accent":"#00C9FF"},{"id":"paper","name":"페이퍼","emoji":"📜","bg":"#fdf9f0","bg2":"#f0e8d0","head":"#2a1a08","body2":"#6a5030","accent":"#8B4513"},{"id":"neon","name":"네온","emoji":"💜","bg":"#04010f","bg2":"#090320","head":"#ffffff","body2":"#bb99ee","accent":"#CC44FF"},{"id":"cherry","name":"체리","emoji":"🍒","bg":"#1a0008","bg2":"#2d0010","head":"#ffe0e8","body2":"#cc8899","accent":"#FF2255"},{"id":"golden","name":"골드","emoji":"✨","bg":"#0f0c00","bg2":"#1e1800","head":"#fff8e0","body2":"#ccbb66","accent":"#FFD700"},{"id":"mono","name":"모노크롬","emoji":"⬛","bg":"#000000","bg2":"#111111","head":"#ffffff","body2":"#888888","accent":"#ffffff"},{"id":"vintage","name":"빈티지","emoji":"📷","bg":"#2a1f10","bg2":"#3a2c18","head":"#f5e6c8","body2":"#c0a070","accent":"#D4A04A"}],"layouts":[{"id":"clean","name":"클린","emoji":"▎","desc":"강조바"},{"id":"hero","name":"히어로","emoji":"⬜","desc":"중앙 정렬"},{"id":"split","name":"스플릿","emoji":"◧","desc":"좌우 분할"},{"id":"bigtype","name":"빅타입","emoji":"𝗔","desc":"초대형 타이포"},{"id":"glass","name":"글래스","emoji":"🪟","desc":"유리 패널"},{"id":"mag","name":"매거진","emoji":"📰","desc":"2단 잡지"},{"id":"term","name":"터미널","emoji":"💻","desc":"코드 에디터"},{"id":"neon","name":"네온","emoji":"✨","desc":"사이버 발광"},{"id":"poster","name":"포스터","emoji":"🎨","desc":"빈티지 포스터"},{"id":"diag","name":"대각선","emoji":"◤","desc":"대각선 분할"},{"id":"stack","name":"스택","emoji":"☰","desc":"세로 스택"},{"id":"typewriter","name":"타자기","emoji":"🖨","desc":"타자기 감성"},{"id":"apple","name":"애플","emoji":"","desc":"SF Pro 미니멀"},{"id":"toss","name":"토스","emoji":"💙","desc":"카드 UI 블루"},{"id":"google","name":"구글","emoji":"🔵","desc":"Material You"},{"id":"kakao","name":"카카오","emoji":"💛","desc":"카카오 옐로우"},{"id":"samsung","name":"삼성","emoji":"🔷","desc":"프리미엄 테크"},{"id":"naver","name":"네이버","emoji":"🟢","desc":"네이버 그린"},{"id":"quote","name":"인용구","emoji":"❝","desc":"대형 따옴표"},{"id":"number","name":"번호카드","emoji":"①","desc":"01·02 번호 스타일"},{"id":"speech","name":"말풍선","emoji":"💬","desc":"배지+말풍선 강조"},{"id":"highlight","name":"하이라이트","emoji":"🖊","desc":"강조 텍스트 카드"},{"id":"topbottom","name":"2분할","emoji":"▬","desc":"상하 분할 카드"},{"id":"slash","name":"슬래시","emoji":"╱","desc":"대각선 장식 카드"},{"id":"minimal","name":"미니멀","emoji":"◻","desc":"여백 중심 타이포"},{"id":"strong","name":"스트롱","emoji":"💢","desc":"초대형 타이포 임팩트"},{"id":"timeline","name":"타임라인","emoji":"🕐","desc":"세로 타임라인"},{"id":"compare","name":"비교","emoji":"⚖️","desc":"A vs B 2단 비교"},{"id":"faq","name":"FAQ","emoji":"❓","desc":"Q&A 아코디언 스타일"}],"lines":{"app.ts":14331,"app.js":16664,"styles.css":351,"server.py":223}};
+
+window.I18N_DATA = {
+  "ko": {
+    "__title": "SocialOS — AI 소셜 미디어 운영 작업대 · 전략 7도구 · 카드뉴스 에디터",
+    "__desc": "전략·카드뉴스·30일 캘린더·기록을 한 화면에. 전략 도구 7종, 카드뉴스 캔버스 에디터(규격 16·테마 12·레이아웃 29·폰트 14), 업적 18종.",
+    "__ogTitle": "SocialOS — AI 소셜 미디어 운영 작업대",
+    "__ogDesc": "전략에서 카드뉴스까지 한 화면. 일곱 도구가 같은 프로필을 기억합니다.",
+    "__pkgHint": "파일 5종 · ZIP·CRC 자기검사 후 저장 · 외부 전송 0B",
+    "__pkgOk": "파일 {n}종 · {size} · ZIP 검증 · CRC 검증 · 외부 전송 0B · {name}",
+    "__pkgErr": "패키지를 만들지 못했습니다",
+    "skip": "본문으로 건너뛰기",
+    "langLabel": "언어 / Language",
+    "navLabel": "주요 항목",
+    "nav.why": "무엇인가", "nav.demo": "카드뉴스", "nav.stack": "구성", "nav.measure": "실측", "nav.run": "설치", "nav.bundle": "자료 패키지",
+    "hero.eb": "AI SOCIAL · CARD NEWS · CONTENT OPS",
+    "hero.h1": "전략에서 카드뉴스까지,<br><em>한 화면</em>에서 끝냅니다",
+    "hero.lede": "소셜 미디어 운영은 “글 잘 쓰기”가 아니라 <strong>매일 올리기</strong>입니다. 전략을 세우고, 카드뉴스를 만들고, 한 달 캘린더에 얹고, 성과를 보는 일이 서로 다른 도구에 흩어져 있으면 며칠 만에 무너집니다. SocialOS는 그 네 단계를 한 화면에 붙였습니다 — 전략 도구 일곱, 캔버스 에디터, 30일 캘린더, 기록과 분석.",
+    "hero.c1": "카드뉴스 미리보기", "hero.c2": "도구 7종 구성", "hero.c3": "통합 자료 패키지 (.zip)", "hero.c4": "실측 숫자",
+    "hero.qh": "빠른 시작", "hero.qs": "Python 3.10+ · FastAPI 서버 하나와 정적 앱 하나로 돕니다.",
+    "hero.code": "# 설치\npip install -r requirements.txt\ncp .env.example .env\n# 실행\npython server.py\n# → http://localhost:8000",
+    "kpi1": "전략 도구 (감사·캘린더·훅·인게이지먼트·브랜드·세일즈·성장)",
+    "kpi2": "카드뉴스 레이아웃 프리셋", "kpi3": "줄 TypeScript (static/app.ts)", "kpi4": "업적 배지 (연속·목표·탐색)",
+    "s1.h": "왜 작업대 하나인가", "s1.sub": "도구가 흩어지면 운영이 끊깁니다",
+    "s1.c1t": "문제", "s1.c1h": "네 단계가 네 개의 도구에", "s1.c1p": "전략 문서, 캔버스, 캘린더, 분석 대시보드가 각각 다른 곳에 있으면 오늘 만든 전략이 내일의 게시물로 이어지지 않습니다.",
+    "s1.c2t": "설계", "s1.c2h": "결과가 다음 도구의 입력이 된다", "s1.c2p": "감사 결과가 캘린더의 근거가 되고, 캘린더의 주제가 훅과 카드뉴스로 이어집니다. 프로필은 한 번 적으면 모든 도구가 같은 목소리를 기억합니다.",
+    "s1.c3t": "도구", "s1.c3h": "문장은 AI가, 마감은 캔버스가", "s1.c3p": "AI가 만든 문장을 그대로 올리지 않습니다. 캔버스에서 타이포·자간·그림자를 다듬고 규격에 맞춰 PNG로 내보낸 뒤 캘린더에 얹습니다.",
+    "s2.h": "테마와 레이아웃을 바꿔 보세요", "s2.sub": "앱의 실제 프리셋 값으로 그린 미리보기",
+    "s2.lead": "색은 앱의 테마 12종 중 넷, 배치는 레이아웃 29종 중 셋을 그대로 옮겼습니다. 값은 <code>static/app.ts</code>의 <code>THEMES</code>·<code>LAYOUTS</code> 정의에서 읽습니다.",
+    "s2.lab1": "테마", "s2.lab2": "레이아웃",
+    "s2.note": "미리보기는 CSS로 그린 근사입니다. 실제 앱은 캔버스에 그리고, 규격 16종(인스타 정방형·스토리·A4·명함 등)과 폰트 14종, 자간·행간·그림자 프리셋까지 조절합니다.",
+    "s2.kick": "CARD NEWS · 기록관리", "s2.ttl": "기록관리,\n30일이면 달라집니다", "s2.subt": "매일 올리는 일을 자동화하면 남는 시간은 콘텐츠를 다듬는 데 씁니다.",
+    "s3.h": "일곱 도구, 하나의 흐름", "s3.sub": "도구마다 입력 항목과 프롬프트가 다릅니다",
+    "s3.th1": "번호", "s3.th2": "도구", "s3.th3": "태그", "s3.th4": "하는 일", "s3.th5": "입력 · 템플릿",
+    "s3.ph": "에디터 프리셋",
+    "s3.p1": "규격", "s3.p1d": "인스타 정방형·세로·가로, 스토리, X, 페이스북, 링크드인, 핀터레스트, 유튜브, A4, 명함",
+    "s3.p2": "테마", "s3.p2d": "다크·라이트·미드나잇·선셋·포레스트·오션·페이퍼·네온·체리·골드·모노크롬·빈티지",
+    "s3.p3": "레이아웃", "s3.p3d": "클린·히어로·스플릿·빅타입·글래스·매거진·터미널·포스터·타임라인·비교·FAQ 등",
+    "s3.p4": "폰트", "s3.p4d": "DM Sans·Noto Sans KR·Black Han Sans·Playfair·Bebas·IBM Plex Mono 등",
+    "s3.p5": "업적", "s3.p5d": "연속 사용·전략 개수·즐겨찾기·목표·태그·버전 재생성",
+    "s3.treeh": "저장소 구조",
+    "s3.tree": "socialos/\n├── server.py            FastAPI · Anthropic 프록시 (223행)\n├── static/\n│   ├── index.html       앱 셸\n│   ├── app.ts           전체 로직 (14,331행)\n│   ├── app.js           컴파일 결과 (16,664행)\n│   └── styles.css       디자인 시스템 (351행)\n├── requirements.txt     fastapi · uvicorn · anthropic · dotenv\n├── setup.bat · run.bat · run.sh\n└── tsconfig.json",
+    "s3.note": "저장소에 API 키가 없습니다. .env.example은 자리표시자이고, 앱은 입력한 키를 서버 메모리에서만 쓰며 파일로 남기지 않습니다.",
+    "s4.h": "앱의 실제 크기", "s4.sub": "파일을 직접 센 값 — 한 파일에 기능이 몰려 있습니다",
+    "s4.th1": "파일", "s4.th2": "줄 수", "s4.th3": "역할",
+    "s4.r1": "화면·상태·도구·에디터 전체 로직", "s4.r2": "브라우저에서 도는 컴파일 결과",
+    "s4.r3": "다크 테마 디자인 시스템", "s4.r4": "FastAPI · Anthropic 프록시",
+    "s4.r5n": "추적 파일", "s4.r5": "앱·설정·설치 스크립트 포함",
+    "s4.n1": "<strong>한 파일에 14,331줄</strong> — 도구·에디터·업적·분석이 app.ts 하나에 들어 있습니다. 시작하기는 쉽지만, 기능을 나눠 붙이려면 파일을 쪼개는 일이 먼저입니다. 이 페이지는 그 구조를 숨기지 않고 적었습니다.",
+    "s4.n2": "<strong>키와 데이터</strong> — 서버는 키를 받아 Anthropic에 전달하는 프록시이고, 저장은 브라우저 localStorage입니다. 기록·즐겨찾기·업적은 그 브라우저에만 남고 서버로 모이지 않습니다.",
+    "s5.h": "설치에서 첫 카드까지", "s5.sub": "서버 하나, 정적 앱 하나",
+    "s5.s1h": "설치", "s5.s1d": "pip install -r requirements.txt — fastapi·uvicorn·anthropic·dotenv 네 개면 끝납니다.",
+    "s5.s2h": "키", "s5.s2d": ".env.example을 .env로 복사하고 ANTHROPIC_API_KEY를 채웁니다. .env는 .gitignore로 제외됩니다.",
+    "s5.s3h": "실행", "s5.s3d": "python server.py → http://localhost:8000. Windows는 run.bat, macOS·Linux는 run.sh도 있습니다.",
+    "s5.s4h": "첫 카드", "s5.s4d": "프로필을 적고 도구를 고른 뒤, 카드뉴스 에디터에서 규격과 테마를 정해 PNG로 내보냅니다.",
+    "s5.code": "# 설치\npip install -r requirements.txt\ncp .env.example .env\n# ANTHROPIC_API_KEY=sk-ant-...\n# 실행\npython server.py\n# → http://localhost:8000\n\n# Windows\nsetup.bat && run.bat",
+    "s5.note": "앱은 한 화면짜리 SPA입니다. 서버를 세우지 않아도 정적 파일을 열어 에디터와 기록을 쓸 수 있지만, AI 전략 생성에는 프록시 서버와 키가 필요합니다.",
+    "pkg.h": "도구·프리셋·업적을 한 번에", "pkg.sub": "파일은 이 브라우저 안에서 만들어지고, 밖으로 나가지 않습니다",
+    "pkg.lead": "안내문·프로젝트 요약(Word에서 열리는 .doc)·전략 도구 7종의 입력 항목과 템플릿·에디터 프리셋 전체(규격 16·테마 12·레이아웃 29·폰트 14)·업적 18종 조건을 ZIP 하나로 묶었습니다. 압축하지 않고(store) 담아 어떤 압축 프로그램에서도 열립니다.",
+    "pkg.btn": "통합 자료 패키지 내려받기 (.zip)",
+    "pkg.note": "프리셋 값(규격 픽셀, 테마 색상, 레이아웃 이름)은 저장소 정의에서 그대로 뽑았습니다. API 키와 작성한 콘텐츠는 어느 파일에도 들어 있지 않습니다.",
+    "pfn1": "00-안내.txt", "pf1": "수록 범위, 읽는 법, 수치의 출처",
+    "pfn2": "01-프로젝트-요약.doc", "pf2": "문제·구조·실측·한계 — Word·한글에서 열림",
+    "pfn3": "02-전략-도구-7.csv", "pf3": "번호·도구·태그·설명·입력 항목·템플릿",
+    "pfn4": "03-에디터-프리셋.csv", "pf4": "규격 16 · 테마 12 · 레이아웃 29 · 폰트 14",
+    "pfn5": "04-업적-18.csv", "pf5": "업적 18종의 조건",
+    "foot.note": "<b>SocialOS</b> — AI 소셜 미디어 운영 작업대 (FastAPI · TypeScript SPA · Canvas editor)<br>\n      전략 도구 7 · 레이아웃 29 · 테마 12 · 규격 16 · 폰트 14 · 업적 18<br>\n      v11.0.0 · 2026-12-06 공개 · 출처: 2026-03-15 Claude 웹세션 산출물 · MIT",
+    "footLabel": "바닥글 링크", "foot.l1": "저장소", "foot.l2": "포트폴리오", "foot.l3": "이 사이트", "foot.l4": "맨 위로",
+    "foot.copy": "© 2026 송창기. 줄 수·프리셋 수는 공개 저장소에서 센 값이며, 한 파일에 기능이 몰린 구조도 그대로 적었습니다."
+  },
+  "en": {
+    "__title": "SocialOS — an operating desk for AI social media · 7 strategy tools · card-news editor",
+    "__desc": "Strategy, card news, a 30-day calendar and history on one screen. Seven strategy tools, a canvas editor (16 sizes, 12 themes, 29 layouts, 14 fonts) and 18 achievements.",
+    "__ogTitle": "SocialOS — an operating desk for AI social media",
+    "__ogDesc": "Strategy to card news on one screen; all seven tools remember the same profile.",
+    "__pkgHint": "5 files · ZIP and CRC self-check before saving · 0 B sent out",
+    "__pkgOk": "{n} files · {size} · ZIP verified · CRC verified · 0 B sent · {name}",
+    "__pkgErr": "Could not build the package",
+    "skip": "Skip to content",
+    "langLabel": "Language",
+    "navLabel": "Main sections",
+    "nav.why": "What it is", "nav.demo": "Card news", "nav.stack": "Architecture", "nav.measure": "Measured", "nav.run": "Install", "nav.bundle": "Bundle",
+    "hero.eb": "AI SOCIAL · CARD NEWS · CONTENT OPS",
+    "hero.h1": "Strategy to card news,<br>finished on <em>one screen</em>",
+    "hero.lede": "Social media work is not writing well — it is <strong>posting every day</strong>. If the strategy, the card news, the monthly calendar and the results live in four different tools, the routine collapses within days. SocialOS puts those four steps on one screen: seven strategy tools, a canvas editor, a 30-day calendar, history and analysis.",
+    "hero.c1": "Preview the card news", "hero.c2": "The seven tools", "hero.c3": "Download the bundle (.zip)", "hero.c4": "Measured numbers",
+    "hero.qh": "Quick start", "hero.qs": "Python 3.10+ · one FastAPI server and one static app.",
+    "hero.code": "# install\npip install -r requirements.txt\ncp .env.example .env\n# run\npython server.py\n# → http://localhost:8000",
+    "kpi1": "Strategy tools (audit, calendar, hooks, engagement, brand, sales, growth)",
+    "kpi2": "Card-news layout presets", "kpi3": "Lines of TypeScript (static/app.ts)", "kpi4": "Achievement badges (streaks, goals, exploration)",
+    "s1.h": "Why a single desk", "s1.sub": "Scattered tools break the routine",
+    "s1.c1t": "Problem", "s1.c1h": "Four steps, four tools", "s1.c1p": "When the strategy document, the canvas, the calendar and the dashboard each live somewhere else, today's strategy never becomes tomorrow's post.",
+    "s1.c2t": "Design", "s1.c2h": "Each result feeds the next tool", "s1.c2p": "The audit grounds the calendar, the calendar's topics feed hooks and card news. The profile is written once and every tool remembers the same voice.",
+    "s1.c3t": "Craft", "s1.c3h": "AI writes, the canvas finishes", "s1.c3p": "The generated copy is not posted as-is. Type, tracking and shadows are tuned on the canvas, exported as PNG at the right size, then placed on the calendar.",
+    "s2.h": "Change the theme and the layout", "s2.sub": "A preview drawn with the app's own preset values",
+    "s2.lead": "The colours are four of the app's 12 themes and the arrangements are three of its 29 layouts. Values are read from the <code>THEMES</code> and <code>LAYOUTS</code> definitions in <code>static/app.ts</code>.",
+    "s2.lab1": "Theme", "s2.lab2": "Layout",
+    "s2.note": "This preview is drawn in CSS as an approximation. The app draws on a canvas and also lets you set 16 sizes (Instagram square, story, A4, business card and more), 14 fonts, and tracking, line-height and shadow presets.",
+    "s2.kick": "CARD NEWS · RECORDS", "s2.ttl": "Records work,\ndifferent in 30 days", "s2.subt": "Automate the daily posting and the time left over goes into the content itself.",
+    "s3.h": "Seven tools, one flow", "s3.sub": "Each tool has its own input fields and prompt",
+    "s3.th1": "No.", "s3.th2": "Tool", "s3.th3": "Tag", "s3.th4": "What it does", "s3.th5": "Inputs · templates",
+    "s3.ph": "Editor presets",
+    "s3.p1": "Sizes", "s3.p1d": "Instagram square, portrait and landscape, story, X, Facebook, LinkedIn, Pinterest, YouTube, A4, business card",
+    "s3.p2": "Themes", "s3.p2d": "Dark, light, midnight, sunset, forest, ocean, paper, neon, cherry, gold, monochrome, vintage",
+    "s3.p3": "Layouts", "s3.p3d": "Clean, hero, split, big type, glass, magazine, terminal, poster, timeline, compare, FAQ and more",
+    "s3.p4": "Fonts", "s3.p4d": "DM Sans, Noto Sans KR, Black Han Sans, Playfair, Bebas, IBM Plex Mono and more",
+    "s3.p5": "Achievements", "s3.p5d": "Streaks, strategy count, favourites, goals, tags, regeneration",
+    "s3.treeh": "Repository layout",
+    "s3.tree": "socialos/\n├── server.py            FastAPI · Anthropic proxy (223 lines)\n├── static/\n│   ├── index.html       app shell\n│   ├── app.ts           all logic (14,331 lines)\n│   ├── app.js           compiled output (16,664 lines)\n│   └── styles.css       design system (351 lines)\n├── requirements.txt     fastapi · uvicorn · anthropic · dotenv\n├── setup.bat · run.bat · run.sh\n└── tsconfig.json",
+    "s3.note": "No API key is in the repository. .env.example is a placeholder, and the app uses the key you enter only in server memory — never writing it to a file.",
+    "s4.h": "How big the app actually is", "s4.sub": "Counted in the files — most of the logic sits in one of them",
+    "s4.th1": "File", "s4.th2": "Lines", "s4.th3": "Role",
+    "s4.r1": "Screens, state, tools and the whole editor", "s4.r2": "Compiled output that runs in the browser",
+    "s4.r3": "Dark-theme design system", "s4.r4": "FastAPI · Anthropic proxy",
+    "s4.r5n": "Tracked files", "s4.r5": "App, config and install scripts",
+    "s4.n1": "<strong>14,331 lines in one file</strong> — tools, editor, achievements and analytics all live in app.ts. That makes it easy to start and means splitting the file comes first when features are added. This page states the structure rather than hiding it.",
+    "s4.n2": "<strong>Keys and data</strong> — the server is a proxy that passes the key to Anthropic, and storage is the browser's localStorage. History, favourites and achievements stay in that browser and are not collected on a server.",
+    "s5.h": "From install to the first card", "s5.sub": "One server, one static app",
+    "s5.s1h": "Install", "s5.s1d": "pip install -r requirements.txt — fastapi, uvicorn, anthropic and dotenv are all it needs.",
+    "s5.s2h": "Key", "s5.s2d": "Copy .env.example to .env and fill in ANTHROPIC_API_KEY. .env is excluded by .gitignore.",
+    "s5.s3h": "Run", "s5.s3d": "python server.py → http://localhost:8000. run.bat on Windows, run.sh on macOS and Linux.",
+    "s5.s4h": "First card", "s5.s4d": "Fill in the profile, pick a tool, then choose a size and theme in the editor and export a PNG.",
+    "s5.code": "# install\npip install -r requirements.txt\ncp .env.example .env\n# ANTHROPIC_API_KEY=sk-ant-...\n# run\npython server.py\n# → http://localhost:8000\n\n# Windows\nsetup.bat && run.bat",
+    "s5.note": "The app is a single-screen SPA. You can open the static files and use the editor and history without a server, but generating strategy needs the proxy and a key.",
+    "pkg.h": "Tools, presets and achievements in one file", "pkg.sub": "Built inside this browser; nothing leaves it",
+    "pkg.lead": "A readme, a project summary (.doc that opens in Word), the seven strategy tools with their input fields and templates, every editor preset (16 sizes, 12 themes, 29 layouts, 14 fonts) and the 18 achievement conditions, packed into one ZIP. Files are stored, not compressed.",
+    "pkg.btn": "Download the bundle (.zip)",
+    "pkg.note": "Preset values — size in pixels, theme colours, layout names — are taken from the repository definitions. No API key and no authored content is in any file.",
+    "pfn1": "00-README.txt", "pf1": "What is inside, how to read it, where the figures come from",
+    "pfn2": "01-project-summary.doc", "pf2": "Problem, structure, measurements, limits — opens in Word",
+    "pfn3": "02-strategy-tools-7.csv", "pf3": "Number, tool, tag, description, input fields, templates",
+    "pfn4": "03-editor-presets.csv", "pf4": "16 sizes · 12 themes · 29 layouts · 14 fonts",
+    "pfn5": "04-achievements-18.csv", "pf5": "The conditions of all 18 achievements",
+    "foot.note": "<b>SocialOS</b> — an operating desk for AI social media (FastAPI · TypeScript SPA · Canvas editor)<br>\n      7 strategy tools · 29 layouts · 12 themes · 16 sizes · 14 fonts · 18 achievements<br>\n      v11.0.0 · published 2026-12-06 · source: Claude session of 2026-03-15 · MIT",
+    "footLabel": "Footer links", "foot.l1": "Repository", "foot.l2": "Portfolio", "foot.l3": "This site", "foot.l4": "Back to top",
+    "foot.copy": "© 2026 Song Chang-gi. Line and preset counts were measured in the public repository, and the single-file structure is stated as it is."
+  }
+};
+</script>
+
+<script>
+window.PKG_FILES = function (lang) {
+  var en = lang === 'en';
+  var D = window.SITE_DATA;
+  var N = en
+    ? { readme: '00-README.txt', doc: '01-project-summary.doc', tools: '02-strategy-tools-7.csv',
+        presets: '03-editor-presets.csv', ach: '04-achievements-18.csv',
+        zip: 'SOCIALOS_project-bundle_20261206.zip' }
+    : { readme: '00-안내.txt', doc: '01-프로젝트-요약.doc', tools: '02-전략-도구-7.csv',
+        presets: '03-에디터-프리셋.csv', ach: '04-업적-18.csv',
+        zip: 'SOCIALOS_자료패키지_20261206.zip' };
+
+  var TOOL_EN = {
+    audit: ['Social media audit', 'A $500-an-hour expert dissects the account'],
+    calendar: ['30-day content calendar', 'A 30-day system that turns followers into buyers'],
+    hooks: ['Viral hook generator', '20 hooks that stop the scroll within two seconds'],
+    engagement: ['Engagement explosion', 'Turn onlookers into devoted fans'],
+    brand: ['Personal brand strategy', 'From invisible to a name in the field'],
+    sales: ['Sales content', 'A content formula that sells without pushing'],
+    growth: ['Growth accelerator', 'A 90-day strategy built around the 2026 algorithm']
+  };
+  var TAG_EN = { '진단': 'Diagnosis', '기획': 'Planning', '카피': 'Copy', '커뮤니티': 'Community',
+                 '전략': 'Strategy', '브랜드': 'Brand', '수익': 'Revenue', '성장': 'Growth' };
+
+  var tools = [[en ? 'No.' : '번호', en ? 'Tool' : '도구', en ? 'Tag' : '태그',
+                en ? 'Description' : '설명', en ? 'Input fields (keys)' : '입력 항목', en ? 'Templates' : '템플릿']];
+  for (var i = 0; i < D.tools.length; i++) {
+    var t = D.tools[i];
+    var e = TOOL_EN[t.id] || [t.title, t.desc];
+    tools.push([
+      t.no,
+      en ? e[0] : t.title,
+      en ? (TAG_EN[t.tag] || t.tag) : t.tag,
+      en ? e[1] : t.desc,
+      t.fields.map(function (f) { return f.key; }).join(' · '),
+      String(t.templates)
+    ]);
+  }
+
+  var CAT_EN = { '화면': 'Screen', 'SNS': 'SNS', '인쇄': 'Print' };
+  var presets = [[en ? 'Kind' : '종류', 'ID', en ? 'Value' : '값', en ? 'Note' : '비고']];
+  for (var s = 0; s < D.sizes.length; s++) {
+    presets.push([en ? 'Size' : '규격', D.sizes[s].id, D.sizes[s].w + ' × ' + D.sizes[s].h,
+                  en ? (CAT_EN[D.sizes[s].cat] || D.sizes[s].cat) : D.sizes[s].cat]);
+  }
+  for (var th = 0; th < D.themes.length; th++) {
+    var T = D.themes[th];
+    presets.push([en ? 'Theme' : '테마', T.id, T.bg + ' / ' + T.accent, en ? '' : T.name]);
+  }
+  for (var l = 0; l < D.layouts.length; l++) {
+    presets.push([en ? 'Layout' : '레이아웃', D.layouts[l].id, D.layouts[l].emoji, en ? '' : D.layouts[l].name + ' — ' + D.layouts[l].desc]);
+  }
+  for (var f = 0; f < D.fonts.length; f++) {
+    presets.push([en ? 'Font' : '폰트', D.fonts[f].id, D.fonts[f].name, en ? '' : D.fonts[f].cat]);
+  }
+
+  var ACH_EN = {
+    first_strategy: ['First strategy', 'Created the first strategy'],
+    five_strategies: ['Five strategies', 'Generated five or more strategies'],
+    twenty_strategies: ['Twenty strategies', 'Generated twenty or more strategies'],
+    fifty_strategies: ['Fifty strategies', 'Generated fifty or more strategies'],
+    all_tools: ['Full course', 'Used all seven tools'],
+    streak_3: ['3-day streak', 'Generated a strategy three days running'],
+    streak_7: ['7-day streak', 'Generated a strategy seven days running'],
+    streak_30: ['30-day streak', 'Generated a strategy thirty days running'],
+    first_fav: ['First favourite', 'Added a strategy to favourites'],
+    ten_favs: ['Curator', 'Collected ten favourites'],
+    first_goal: ['Goal set', 'Set the first goal'],
+    goal_done: ['Goal reached', 'Reached the first goal'],
+    power_user: ['Power user', 'Passed 100,000 characters in total'],
+    night_owl: ['Night owl', 'Generated a strategy after midnight'],
+    early_bird: ['Early bird', 'Generated a strategy before 6 a.m.'],
+    version_master: ['Version master', 'Regenerated a strategy five times or more'],
+    tagger: ['Tagger', 'Used ten or more tags'],
+    profile_set: ['Identity set', 'Completed the profile']
+  };
+  var ach = [[en ? 'ID' : 'ID', en ? 'Achievement' : '업적', en ? 'Condition' : '조건']];
+  for (var a = 0; a < D.achievements.length; a++) {
+    var A = ACH_EN[D.achievements[a].id];
+    ach.push([D.achievements[a].id,
+              en ? (A ? A[0] : D.achievements[a].title) : D.achievements[a].title,
+              en ? (A ? A[1] : D.achievements[a].desc) : D.achievements[a].desc]);
+  }
+
+  var readme = en ? [
+    'SocialOS — project bundle',
+    'Generated 2026-12-06 · v11.0.0 · Song Chang-gi',
+    '',
+    'WHAT IS IN THIS ZIP (5 files)',
+    '  00-README.txt .................. this file',
+    '  01-project-summary.doc ......... problem, design, measurements, limits',
+    '  02-strategy-tools-7.csv ........ the seven tools with tag, description, input keys and template count',
+    '  03-editor-presets.csv .......... ' + D.sizes.length + ' sizes, ' + D.themes.length + ' themes, ' + D.layouts.length + ' layouts, ' + D.fonts.length + ' fonts',
+    '  04-achievements-18.csv ......... the ' + D.achievements.length + ' achievement conditions',
+    '',
+    'HOW TO READ',
+    '  · CSVs carry a UTF-8 BOM so Excel opens them without garbling; comma delimiter, CRLF line endings.',
+    '  · 01-project-summary.doc is HTML saved as .doc — Word and Hangul open it directly.',
+    '  · Nothing is compressed (store), so any archiver reads it.',
+    '  · Column 3 of 04-achievements-18.csv is the Korean condition text as written in the source.',
+    '',
+    'WHERE THE FIGURES COME FROM',
+    '  Line counts from the files: ' + D.lines['app.ts'] + ' (app.ts), ' + D.lines['app.js'] + ' (app.js), ' +
+      D.lines['styles.css'] + ' (styles.css), ' + D.lines['server.py'] + ' (server.py).',
+    '  Presets are read from the THEMES, SIZES, LAYOUTS and FONTS arrays in static/app.ts.',
+    '',
+    'WHAT IS NOT IN THIS ZIP',
+    '  API keys, .env values and anything the user has written in the app. History lives in the browser only.',
+    '',
+    'PRIVACY',
+    '  Built inside the browser of whoever downloaded it. No byte was sent anywhere; no server call, account or tracking.',
+    '',
+    'SOURCE · LICENCE',
+    '  https://socialos.archives.ai.kr/ · https://github.com/changgi/socialos · MIT'
+  ].join('\r\n') : [
+    'SocialOS — 프로젝트 자료 패키지',
+    '2026-12-06 생성 · v11.0.0 · 송창기',
+    '',
+    '이 ZIP에 든 것 (5종)',
+    '  00-안내.txt .................... 이 파일',
+    '  01-프로젝트-요약.doc ........... 문제·구조·실측·한계',
+    '  02-전략-도구-7.csv ............ 도구 7종의 태그·설명·입력 항목·템플릿 수',
+    '  03-에디터-프리셋.csv ........... 규격 ' + D.sizes.length + ' · 테마 ' + D.themes.length + ' · 레이아웃 ' + D.layouts.length + ' · 폰트 ' + D.fonts.length,
+    '  04-업적-18.csv ................. 업적 ' + D.achievements.length + '종의 조건',
+    '',
+    '읽는 법',
+    '  · CSV는 UTF-8 BOM으로 저장해 엑셀에서 한글이 깨지지 않습니다. 구분자는 쉼표, 줄바꿈은 CRLF입니다.',
+    '  · 01-프로젝트-요약.doc은 .doc로 저장한 HTML이라 Word·한글에서 바로 열립니다.',
+    '  · 이 ZIP은 압축하지 않고(store) 담았으므로 어떤 압축 프로그램에서도 열립니다.',
+    '',
+    '수치의 출처',
+    '  줄 수는 파일에서 센 값입니다 — app.ts ' + D.lines['app.ts'] + ', app.js ' + D.lines['app.js'] + ', styles.css ' +
+      D.lines['styles.css'] + ', server.py ' + D.lines['server.py'] + '.',
+    '  프리셋 값은 static/app.ts의 THEMES·SIZES·LAYOUTS·FONTS 배열에서 그대로 옮겼습니다.',
+    '',
+    '이 ZIP에 없는 것',
+    '  API 키, .env 값, 앱에서 작성한 콘텐츠. 기록은 브라우저에만 남습니다.',
+    '',
+    '개인정보',
+    '  이 압축 파일은 받는 사람의 브라우저 안에서 만들어졌습니다. 어느 바이트도 밖으로 나가지 않았습니다.',
+    '',
+    '출처 · 라이선스',
+    '  https://socialos.archives.ai.kr/ · https://github.com/changgi/socialos · MIT'
+  ].join('\r\n');
+
+  var doc = window.PKG_DOC({
+    lang: en ? 'en' : 'ko',
+    title: en ? 'SocialOS — project summary' : 'SocialOS — 프로젝트 요약',
+    meta: en ? ['published 2026-12-06', 'repository: github.com/changgi/socialos']
+             : ['2026-12-06 공개', '저장소: github.com/changgi/socialos'],
+    sections: en ? [
+      { h: 'Problem', p: ['Social media work is a daily routine, not a single act of writing. Strategy, card news, calendar and results sit in four different tools, so the routine breaks within days.'] },
+      { h: 'Design', p: ['One profile, seven tools, one canvas. Each result feeds a later step: audit → calendar → hooks → card news → calendar entry.'] },
+      { h: 'What is inside', kvHead: ['Area', 'Content'], kv: [
+        ['Strategy tools', D.tools.map(function (t) { return t.no + ' ' + t.title; }).join(' · ')],
+        ['Editor', D.sizes.length + ' sizes · ' + D.themes.length + ' themes · ' + D.layouts.length + ' layouts · ' + D.fonts.length + ' fonts'],
+        ['History', 'versions, comparison, favourites, per-tool donut chart'],
+        ['Motivation', D.achievements.length + ' achievements, goals, streaks, AI coach'],
+        ['Export', 'PNG images, strategy text, profile and template saving']
+      ] },
+      { h: 'Measured', ul: [
+        D.lines['app.ts'] + ' lines of TypeScript in app.ts',
+        D.lines['app.js'] + ' lines of compiled JavaScript',
+        D.lines['styles.css'] + ' lines of CSS · ' + D.lines['server.py'] + ' lines of Python',
+        '17 files tracked in total'
+      ] },
+      { h: 'Limits', ul: [
+        'Most logic sits in one 14,331-line file; splitting it comes before new features.',
+        'Strategy generation needs the proxy server and an API key.',
+        'History and achievements live in the browser localStorage and are not synced anywhere.'
+      ] }
+    ] : [
+      { h: '문제', p: ['소셜 미디어 운영은 한 번의 글쓰기가 아니라 매일의 루틴입니다. 전략·카드뉴스·캘린더·성과가 네 개의 도구에 흩어져 있으면 며칠 만에 무너집니다.'] },
+      { h: '설계', p: ['프로필 하나, 도구 일곱, 캔버스 하나. 결과가 다음 단계의 입력이 됩니다 — 감사 → 캘린더 → 훅 → 카드뉴스 → 캘린더 등록.'] },
+      { h: '무엇이 들어 있나', kvHead: ['영역', '내용'], kv: [
+        ['전략 도구', D.tools.map(function (t) { return t.no + ' ' + t.title; }).join(' · ')],
+        ['에디터', '규격 ' + D.sizes.length + ' · 테마 ' + D.themes.length + ' · 레이아웃 ' + D.layouts.length + ' · 폰트 ' + D.fonts.length],
+        ['기록', '버전 비교·즐겨찾기·도구별 도넛 차트'],
+        ['동기 부여', '업적 ' + D.achievements.length + '종·목표·연속 사용·AI 코치'],
+        ['내보내기', 'PNG 이미지·전략 텍스트·프로필/템플릿 저장']
+      ] },
+      { h: '실측', ul: [
+        'app.ts TypeScript ' + D.lines['app.ts'] + '줄',
+        'app.js 컴파일 결과 ' + D.lines['app.js'] + '줄',
+        'styles.css ' + D.lines['styles.css'] + '줄 · server.py ' + D.lines['server.py'] + '줄',
+        '추적 파일 17개'
+      ] },
+      { h: '한계', ul: [
+        '로직 대부분이 14,331줄 한 파일에 있어, 기능 추가 전에 파일 분리가 먼저입니다.',
+        '전략 생성에는 프록시 서버와 API 키가 필요합니다.',
+        '기록·업적은 브라우저 localStorage에만 남고 어디로도 동기화되지 않습니다.'
+      ] }
+    ],
+    footer: en ? ['Built in the browser of the visitor who downloaded it · no data sent', 'https://socialos.archives.ai.kr/']
+               : ['받는 사람의 브라우저 안에서 생성 · 외부 전송 0B', 'https://socialos.archives.ai.kr/']
+  });
+
+  return {
+    name: N.zip,
+    files: [
+      { name: N.readme, text: readme },
+      { name: N.doc, text: doc },
+      { name: N.tools, text: window.PKG_CSV(tools) },
+      { name: N.presets, text: window.PKG_CSV(presets) },
+      { name: N.ach, text: window.PKG_CSV(ach) }
+    ]
+  };
+};
+</script>
+
+<script>/* ── 공통 키트: KO/EN 전환 · 브라우저 내 무압축 ZIP ─────────────────────────
+   외부 라이브러리 0KB. ZIP은 local header + central directory + EOCD를 직접 씁니다.
+   파일 이름은 UTF-8(일반 플래그 0x0800), 압축 방식 store(0), CRC-32 자기검사 후 저장. */
+(function () {
+  'use strict';
+
+  var D = window.I18N_DATA || { ko: {}, en: {} };
+  var KEY = window.LANG_KEY || 'site-lang-v1';
+  var lang = 'ko';
+
+  function dict(l) { return (D[l] || D.ko || {}); }
+  function t(key, l) {
+    var v = dict(l || lang)[key];
+    if (v === undefined || v === null) v = dict('ko')[key];
+    return v === undefined || v === null ? '' : v;
+  }
+
+  function paramLang() {
+    try {
+      var q = new URLSearchParams(window.location.search).get('lang');
+      if (q === 'ko' || q === 'en') return q;
+    } catch (e) {}
+    return null;
+  }
+  function storedLang() {
+    try {
+      var v = window.localStorage.getItem(KEY);
+      if (v === 'ko' || v === 'en') return v;
+    } catch (e) {}
+    return null;
+  }
+
+  function setAttr(el, attr, val) {
+    if (val === '' || val === undefined || val === null) return;
+    el.setAttribute(attr, val);
+  }
+
+  function apply(l, opts) {
+    lang = (l === 'en') ? 'en' : 'ko';
+    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.setAttribute('data-lang', lang);
+
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-i18n');
+      var v = t(k);
+      if (v !== '') nodes[i].textContent = v;
+    }
+    var htmlNodes = document.querySelectorAll('[data-i18n-html]');
+    for (var j = 0; j < htmlNodes.length; j++) {
+      var hk = htmlNodes[j].getAttribute('data-i18n-html');
+      var hv = t(hk);
+      if (hv !== '') htmlNodes[j].innerHTML = hv;
+    }
+    var ariaNodes = document.querySelectorAll('[data-i18n-aria]');
+    for (var a = 0; a < ariaNodes.length; a++) {
+      setAttr(ariaNodes[a], 'aria-label', t(ariaNodes[a].getAttribute('data-i18n-aria')));
+    }
+    var titleNodes = document.querySelectorAll('[data-i18n-title]');
+    for (var ti = 0; ti < titleNodes.length; ti++) {
+      setAttr(titleNodes[ti], 'title', t(titleNodes[ti].getAttribute('data-i18n-title')));
+    }
+
+    var titleKey = t('__title');
+    if (titleKey) document.title = titleKey;
+    var descKey = t('__desc');
+    if (descKey) {
+      var md = document.querySelector('meta[name="description"]');
+      if (md) md.setAttribute('content', descKey);
+    }
+    var ogt = document.querySelector('meta[property="og:title"]');
+    if (ogt && t('__ogTitle')) ogt.setAttribute('content', t('__ogTitle'));
+    var ogd = document.querySelector('meta[property="og:description"]');
+    if (ogd && t('__ogDesc')) ogd.setAttribute('content', t('__ogDesc'));
+    var ogl = document.querySelector('meta[property="og:locale"]');
+    if (ogl) ogl.setAttribute('content', lang === 'ko' ? 'ko_KR' : 'en_US');
+
+    var btns = document.querySelectorAll('[data-lang-btn]');
+    for (var b = 0; b < btns.length; b++) {
+      var isOn = btns[b].getAttribute('data-lang-btn') === lang;
+      btns[b].setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    }
+
+    try { window.localStorage.setItem(KEY, lang); } catch (e) {}
+    if (opts && opts.push !== false) {
+      try {
+        var u = new URL(window.location.href);
+        u.searchParams.set('lang', lang);
+        window.history.replaceState(null, '', u.toString());
+      } catch (e) {}
+    }
+    var dlg = document.querySelector('[data-pkg-hint]');
+    if (dlg) dlg.textContent = t('__pkgHint');
+
+    try {
+      document.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));
+    } catch (e) {}
+  }
+
+  var initial = paramLang() || storedLang() || 'ko';
+  apply(initial, { push: !!paramLang() });
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest ? ev.target.closest('[data-lang-btn]') : null;
+    if (!el) return;
+    ev.preventDefault();
+    apply(el.getAttribute('data-lang-btn'));
+  });
+
+  /* ── CRC-32 ───────────────────────────────────────────────────────────── */
+  var CRC_TABLE = (function () {
+    var tab = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      tab[n] = c >>> 0;
+    }
+    return tab;
+  })();
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function dosDateTime(d) {
+    var year = d.getFullYear() < 1980 ? 1980 : d.getFullYear();
+    var time = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((d.getSeconds() / 2) & 0x1F);
+    var date = (((year - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0x0F) << 5) | (d.getDate() & 0x1F);
+    return { time: time & 0xFFFF, date: date & 0xFFFF };
+  }
+
+  function u16(v) { return new Uint8Array([v & 0xFF, (v >>> 8) & 0xFF]); }
+  function u32(v) { return new Uint8Array([v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]); }
+  function concat(parts) {
+    var len = 0, i;
+    for (i = 0; i < parts.length; i++) len += parts[i].length;
+    var out = new Uint8Array(len), off = 0;
+    for (i = 0; i < parts.length; i++) { out.set(parts[i], off); off += parts[i].length; }
+    return out;
+  }
+
+  /* files: [{name, text}] (text는 UTF-8로 저장, BOM이 필요하면 호출 측이 넣는다) */
+  function buildZip(files) {
+    var enc = new TextEncoder();
+    var dt = dosDateTime(new Date());
+    var locals = [], centrals = [];
+    var offset = 0;
+
+    for (var i = 0; i < files.length; i++) {
+      var nameBytes = enc.encode(files[i].name);
+      var dataBytes = files[i].text instanceof Uint8Array ? files[i].text : enc.encode(files[i].text);
+      var crc = crc32(dataBytes);
+      var common = concat([
+        u16(0x0800),        // flag: UTF-8 이름
+        u16(0),             // method: store
+        u16(dt.time), u16(dt.date),
+        u32(crc), u32(dataBytes.length), u32(dataBytes.length),
+        u16(nameBytes.length), u16(0)
+      ]);
+      var local = concat([u32(0x04034b50), u16(20), common, nameBytes, dataBytes]);
+      var central = concat([
+        u32(0x02014b50), u16(20), u16(20), common, u16(0), u16(0), u16(0),
+        u32(0), u32(offset), nameBytes
+      ]);
+      locals.push(local);
+      centrals.push(central);
+      offset += local.length;
+    }
+
+    var cd = concat(centrals);
+    var eocd = concat([
+      u32(0x06054b50), u16(0), u16(0),
+      u16(files.length), u16(files.length),
+      u32(cd.length), u32(offset), u16(0)
+    ]);
+    return { bytes: concat(locals.concat([cd, eocd])), count: files.length, cdOffset: offset, cdSize: cd.length };
+  }
+
+  /* 내려받기 전 자기검사: 서명·항목 수·항목별 CRC */
+  function verifyZip(zip, files) {
+    var b = zip.bytes;
+    if (!(b[0] === 0x50 && b[1] === 0x4B && b[2] === 0x03 && b[3] === 0x04)) return 'ZIP 서명 불일치';
+    var eocdPos = b.length - 22;
+    if (!(b[eocdPos] === 0x50 && b[eocdPos + 1] === 0x4B && b[eocdPos + 2] === 0x05 && b[eocdPos + 3] === 0x06)) return 'EOCD 불일치';
+    var count = b[eocdPos + 10] | (b[eocdPos + 11] << 8);
+    if (count !== files.length) return '항목 수 불일치';
+    var p = 0;
+    for (var i = 0; i < files.length; i++) {
+      if (!(b[p] === 0x50 && b[p + 1] === 0x4B && b[p + 2] === 0x03 && b[p + 3] === 0x04)) return '로컬 헤더 불일치';
+      var flags = b[p + 6] | (b[p + 7] << 8);
+      var crc = (b[p + 14] | (b[p + 15] << 8) | (b[p + 16] << 16) | (b[p + 17] << 24)) >>> 0;
+      var size = (b[p + 18] | (b[p + 19] << 8) | (b[p + 20] << 16) | (b[p + 21] << 24)) >>> 0;
+      var nlen = b[p + 26] | (b[p + 27] << 8);
+      var elen = b[p + 28] | (b[p + 29] << 8);
+      if (flags !== 0x0800) return 'UTF-8 플래그 아님';
+      var start = p + 30 + nlen + elen;
+      var body = b.subarray(start, start + size);
+      if (crc32(body) !== crc) return 'CRC 불일치';
+      p = start + size;
+    }
+    return null;
+  }
+
+  function fmtBytes(n) {
+    if (n < 1024) return n + 'B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + 'KB';
+    return (n / (1024 * 1024)).toFixed(2) + 'MB';
+  }
+
+  var toastTimer = null;
+  function toast(msg, ok) {
+    var el = document.getElementById('pkgToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.setAttribute('data-show', 'true');
+    el.setAttribute('data-ok', ok ? 'true' : 'false');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.setAttribute('data-show', 'false'); }, ok ? 9000 : 12000);
+  }
+
+  function download(name, bytes, mime) {
+    var blob = new Blob([bytes], { type: mime || 'application/zip' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+    return blob.size;
+  }
+
+  function makePackage() {
+    if (typeof window.PKG_FILES !== 'function') return;
+    var spec = window.PKG_FILES(lang);
+    var files = spec.files;
+    var zip = buildZip(files);
+    var problem = verifyZip(zip, files);
+    if (problem) {
+      toast(t('__pkgErr') + ' — ' + problem, false);
+      return;
+    }
+    var size = download(spec.name, zip.bytes, 'application/zip');
+    var msg = t('__pkgOk')
+      .replace('{n}', String(files.length))
+      .replace('{size}', fmtBytes(zip.bytes.length))
+      .replace('{name}', spec.name);
+    toast(msg, true);
+    document.documentElement.setAttribute('data-pkg-bytes', String(zip.bytes.length));
+    document.documentElement.setAttribute('data-pkg-files', String(files.length));
+    document.documentElement.setAttribute('data-pkg-size-echo', String(size));
+  }
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest ? ev.target.closest('[data-pkg]') : null;
+    if (!el) return;
+    ev.preventDefault();
+    try {
+      makePackage();
+    } catch (e) {
+      toast(t('__pkgErr') + ' — ' + (e && e.message ? e.message : 'unknown'), false);
+    }
+  });
+
+  /* ── 문서 도우미: UTF-8 BOM CSV · Word에서 열리는 .doc ──────────────── */
+  function csvCell(v) {
+    var s = v === undefined || v === null ? '' : String(v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  window.PKG_CSV = function (rows) {
+    var body = rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+    return '\ufeff' + body + '\r\n';
+  };
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  window.PKG_DOC = function (spec) {
+    var out = [];
+    out.push('\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="' + (spec.lang || 'ko') + '">');
+    out.push('<head><meta charset="utf-8"><title>' + esc(spec.title) + '</title>');
+    out.push('<style>@page{size:A4;margin:2cm}body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:10.5pt;line-height:1.7;color:#111}h1{font-size:17pt;margin:0 0 6pt}h2{font-size:12pt;margin:16pt 0 6pt;border-bottom:1px solid #ccc;padding-bottom:3pt}p{margin:0 0 6pt}li{margin:0 0 3pt}table{border-collapse:collapse;width:100%;margin:4pt 0 10pt;font-size:9.5pt}th,td{border:1px solid #bbb;padding:4pt 6pt;text-align:left;vertical-align:top}th{background:#f2f2f2}.meta{color:#555;font-size:9pt;margin:0 0 12pt}</style></head><body>');
+    out.push('<h1>' + esc(spec.title) + '</h1>');
+    if (spec.meta) out.push('<p class="meta">' + spec.meta.map(esc).join(' · ') + '</p>');
+    (spec.sections || []).forEach(function (s) {
+      out.push('<h2>' + esc(s.h) + '</h2>');
+      (s.p || []).forEach(function (p) { out.push('<p>' + esc(p) + '</p>'); });
+      if (s.ul) out.push('<ul>' + s.ul.map(function (li) { return '<li>' + esc(li) + '</li>'; }).join('') + '</ul>');
+      if (s.kv) {
+        out.push('<table><tr><th>' + esc(s.kvHead ? s.kvHead[0] : '') + '</th><th>' + esc(s.kvHead ? s.kvHead[1] : '') + '</th></tr>' +
+          s.kv.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>');
+      }
+    });
+    if (spec.footer) out.push('<p class="meta">' + spec.footer.map(esc).join(' · ') + '</p>');
+    out.push('</body></html>');
+    return out.join('\n');
+  };
+
+  /* 테스트/검증용 훅 — 페이지 안에서만 쓰입니다. */
+  window.PKG_KIT = {
+    build: function (l) { return buildZip(window.PKG_FILES(l || lang).files); },
+    files: function (l) { return window.PKG_FILES(l || lang); },
+    verify: function (l) {
+      var spec = window.PKG_FILES(l || lang);
+      return verifyZip(buildZip(spec.files), spec.files);
+    },
+    lang: function () { return lang; },
+    apply: apply
+  };
+})();</script>
+
+<script>
+(function () {
+  'use strict';
+  var D = window.SITE_DATA;
+  var THEMES = { dark: 1, sunset: 1, paper: 1, neon: 1 };
+  var LAYOUTS = ['bigtype', 'quote', 'number'];
+  var state = { theme: 'sunset', layout: 'bigtype' };
+
+  function t(key) {
+    var lang = document.documentElement.getAttribute('data-lang') || 'ko';
+    var v = (window.I18N_DATA[lang] || {})[key];
+    return v === undefined ? '' : v;
+  }
+  function themeById(id) {
+    for (var i = 0; i < D.themes.length; i++) if (D.themes[i].id === id) return D.themes[i];
+    return D.themes[0];
+  }
+  function sizeById(id) {
+    for (var i = 0; i < D.sizes.length; i++) if (D.sizes[i].id === id) return D.sizes[i];
+    return D.sizes[0];
+  }
+
+  function pills() {
+    var langs = document.documentElement.getAttribute('data-lang') || 'ko';
+    var tp = '';
+    for (var id in THEMES) {
+      var th = themeById(id);
+      tp += '<button class="pill" type="button" data-theme="' + id + '" aria-pressed="' +
+        (state.theme === id ? 'true' : 'false') + '"><span class="dot" style="background:' + th.accent +
+        '"></span>' + (langs === 'en' ? th.id : th.name) + '</button>';
+    }
+    document.getElementById('themePills').innerHTML = tp;
+
+    var lp = '';
+    for (var i = 0; i < LAYOUTS.length; i++) {
+      for (var j = 0; j < D.layouts.length; j++) {
+        if (D.layouts[j].id === LAYOUTS[i]) {
+          var l = D.layouts[j];
+          lp += '<button class="pill" type="button" data-layout="' + l.id + '" aria-pressed="' +
+            (state.layout === l.id ? 'true' : 'false') + '">' + l.emoji + ' ' +
+            (langs === 'en' ? l.id : l.name) + '</button>';
+        }
+      }
+    }
+    document.getElementById('layoutPills').innerHTML = lp;
+  }
+
+  function draw() {
+    var th = themeById(state.theme);
+    var sz = sizeById('ig_sq');
+    var cv = document.getElementById('cv');
+    cv.style.background = 'linear-gradient(140deg,' + th.bg + ',' + th.bg2 + ')';
+    cv.style.color = th.head;
+    document.getElementById('cvBar').style.background = th.accent;
+    document.getElementById('cvKick').style.color = th.accent;
+    document.getElementById('cvMeta').style.color = th.body2;
+    document.getElementById('cvSub').style.color = th.body2;
+
+    var ttl = document.getElementById('cvTtl');
+    var num = document.getElementById('cvNum');
+    var sub = document.getElementById('cvSub');
+    ttl.textContent = t('s2.ttl');
+    sub.textContent = t('s2.subt');
+    ttl.style.whiteSpace = 'pre-line';
+    num.style.color = th.accent;
+
+    if (state.layout === 'bigtype') {
+      ttl.style.fontSize = 'clamp(22px,3.4vw,34px)';
+      ttl.style.textAlign = 'left';
+      ttl.style.top = '26%';
+      num.style.display = 'none';
+      sub.style.display = 'block';
+    } else if (state.layout === 'quote') {
+      ttl.style.fontSize = 'clamp(18px,2.4vw,24px)';
+      ttl.style.textAlign = 'center';
+      ttl.style.left = '12%';
+      ttl.style.right = '12%';
+      ttl.style.top = '34%';
+      num.style.display = 'block';
+      num.textContent = '“';
+      num.style.right = '8%';
+      num.style.top = '-8%';
+      num.style.fontSize = 'clamp(70px,9vw,110px)';
+      num.style.opacity = '.35';
+      sub.style.display = 'block';
+    } else {
+      ttl.style.fontSize = 'clamp(19px,2.6vw,26px)';
+      ttl.style.textAlign = 'left';
+      ttl.style.left = '6%';
+      ttl.style.right = '34%';
+      ttl.style.top = '40%';
+      num.style.display = 'block';
+      num.textContent = '01';
+      num.style.right = '5%';
+      num.style.top = '6%';
+      num.style.fontSize = 'clamp(64px,8vw,104px)';
+      num.style.opacity = '.22';
+      sub.style.display = 'none';
+    }
+
+    var lname = state.layout;
+    for (var k = 0; k < D.layouts.length; k++) if (D.layouts[k].id === state.layout) lname = D.layouts[k].name;
+    var enNow = document.documentElement.getAttribute('data-lang') === 'en';
+    document.getElementById('cvCap').textContent = enNow
+      ? 'Theme ' + th.id + ' · layout ' + state.layout + ' · size ' + sz.w + ' × ' + sz.h + ' px'
+      : '테마 ' + th.name + ' · 레이아웃 ' + lname + ' · 규격 ' + sz.w + ' × ' + sz.h + 'px';
+
+    var sw = '';
+    var cols = [th.bg, th.bg2, th.head, th.body2, th.accent];
+    for (var i = 0; i < cols.length; i++) sw += '<i style="background:' + cols[i] + '" title="' + cols[i] + '"></i>';
+    document.getElementById('cvSwatch').innerHTML = sw;
+
+    pills();
+  }
+
+  function table() {
+    var en = (document.documentElement.getAttribute('data-lang') || 'ko') === 'en';
+    var TOOL_EN = {
+      audit: ['Social media audit', 'A $500-an-hour expert dissects the account'],
+      calendar: ['30-day content calendar', 'A 30-day system that turns followers into buyers'],
+      hooks: ['Viral hook generator', '20 hooks that stop the scroll within two seconds'],
+      engagement: ['Engagement explosion', 'Turn onlookers into devoted fans'],
+      brand: ['Personal brand strategy', 'From invisible to a name in the field'],
+      sales: ['Sales content', 'A content formula that sells without pushing'],
+      growth: ['Growth accelerator', 'A 90-day strategy built around the 2026 algorithm']
+    };
+    var TAG_EN = { '진단': 'Diagnosis', '기획': 'Planning', '카피': 'Copy', '커뮤니티': 'Community',
+                   '전략': 'Strategy', '브랜드': 'Brand', '수익': 'Revenue', '성장': 'Growth' };
+    var rows = '';
+    for (var i = 0; i < D.tools.length; i++) {
+      var x = D.tools[i], e = TOOL_EN[x.id] || [x.title, x.desc];
+      rows += '<tr><td class="num">' + x.no + '</td><td><b>' + (en ? e[0] : x.title) + '</b></td><td>' +
+        (en ? (TAG_EN[x.tag] || x.tag) : x.tag) + '</td><td>' + (en ? e[1] : x.desc) + '</td><td class="num">' +
+        x.fields.length + ' · ' + x.templates + '</td></tr>';
+    }
+    document.getElementById('toolTable').innerHTML = rows;
+
+    var chips = '';
+    for (var j = 0; j < D.layouts.length; j++) chips += '<span>' + D.layouts[j].id + '</span>';
+    document.getElementById('layoutChips').innerHTML = chips;
+  }
+
+  document.addEventListener('click', function (ev) {
+    var th = ev.target.closest ? ev.target.closest('[data-theme]') : null;
+    if (th) { state.theme = th.getAttribute('data-theme'); draw(); return; }
+    var ly = ev.target.closest ? ev.target.closest('[data-layout]') : null;
+    if (ly) { state.layout = ly.getAttribute('data-layout'); draw(); return; }
+  });
+  document.addEventListener('langchange', function () { draw(); table(); });
+
+  draw();
+  table();
+})();
+</script>
 </body>
 </html>
