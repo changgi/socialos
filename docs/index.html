@@ -812,7 +812,7 @@ window.PKG_FILES = function (lang) {
       { h: 'Problem', p: ['Social media work is a daily routine, not a single act of writing. Strategy, card news, calendar and results sit in four different tools, so the routine breaks within days.'] },
       { h: 'Design', p: ['One profile, seven tools, one canvas. Each result feeds a later step: audit → calendar → hooks → card news → calendar entry.'] },
       { h: 'What is inside', kvHead: ['Area', 'Content'], kv: [
-        ['Strategy tools', D.tools.map(function (t) { return t.no + ' ' + t.title; }).join(' · ')],
+        ['Strategy tools', D.tools.map(function (t) { var e = TOOL_EN[t.id]; return t.no + ' ' + (e ? e[0] : t.title); }).join(' · ')],
         ['Editor', D.sizes.length + ' sizes · ' + D.themes.length + ' themes · ' + D.layouts.length + ' layouts · ' + D.fonts.length + ' fonts'],
         ['History', 'versions, comparison, favourites, per-tool donut chart'],
         ['Motivation', D.achievements.length + ' achievements, goals, streaks, AI coach'],
