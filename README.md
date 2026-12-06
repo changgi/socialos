@@ -70,6 +70,17 @@ requirements.txt     fastapi · uvicorn · anthropic · dotenv
 - `.env`는 `.gitignore`로 제외했습니다.
 - 앱은 사용자가 입력한 키를 서버 메모리에서만 사용하고 파일로 저장하지 않습니다.
 
+## CI 워크플로
+
+`.github/workflows/ci.yml`은 저장소에 그대로 두면 GitHub App의 `workflows` 권한 제한으로 푸시가 거부되어
+`ci/github-workflows/ci.yml`로 원문을 보존했습니다. CI를 켜려면:
+
+```bash
+mkdir -p .github/workflows
+cp ci/github-workflows/ci.yml .github/workflows/ci.yml
+# workflows 권한이 있는 토큰(또는 GitHub 웹 편집기)으로 커밋·푸시
+```
+
 ## 출처
 
 - 원본: Claude 웹세션 「AI-powered social media strategy for 2026」 (SocialOS v11, 2026-03), `claude.ai/chat/b8e95641-b810-4116-901b-0631f22920bd`
