@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SocialOS — 소셜 미디어를 운영하는 하나의 작업대</title>
+<meta name="description" content="7개 전략 도구, 30일 캘린더, 카드뉴스 에디터를 한 화면에 담은 AI 소셜 미디어 운영 도구. TypeScript 14,331줄 + FastAPI.">
+<meta name="color-scheme" content="light">
+<meta property="og:title" content="SocialOS v11 — AI Social Content Studio">
+<meta property="og:description" content="7개 전략 도구, 30일 캘린더, 카드뉴스 에디터를 한 화면에 담은 AI 소셜 미디어 운영 도구. TypeScript 14,331줄 + FastAPI.">
+<meta property="og:type" content="website">
+
+<style>
+:root{
+  --paper:#f6f4ee; --paper-2:#efede5; --card:#ffffff; --ink:#15171c; --ink-2:#3c4250;
+  --muted:#525a68; --line:#dcd9cf; --accent:#6d34c9; --accent-ink:#ffffff;
+  --accent-soft:#e8ddff; --radius:16px; --shadow:0 18px 50px -24px rgba(21,23,28,.45);
+  --space-1:8px; --space-2:14px; --space-3:22px; --space-4:34px; --space-5:56px; --space-6:88px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  font-size:17px;line-height:1.75;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto}
+a{color:inherit}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:14px 20px;z-index:50}
+.skip:focus{left:12px;top:12px}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+/* ── 상단 바 ─────────────────────────────────────────── */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(246,244,238,.94);
+  border-bottom:1px solid var(--line);backdrop-filter:saturate(140%) blur(6px)}
+.topbar .wrap{display:flex;align-items:center;gap:var(--space-2);justify-content:space-between;min-height:68px}
+.brand{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:800;letter-spacing:-.02em;text-decoration:none}
+.brand .mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;
+  background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:800}
+.topnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.topnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;
+  font-size:15px;font-weight:600;color:var(--ink-2);text-decoration:none;transition:background-color .18s ease,color .18s ease}
+.topnav a:hover{background:var(--paper-2);color:var(--ink)}
+.topnav a.cta{background:var(--ink);color:#fff}
+.topnav a.cta:hover{background:#000;color:#fff}
+/* ── 히어로 ───────────────────────────────────────────── */
+.hero{padding:var(--space-6) 0 var(--space-5);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-140px;top:-120px;width:420px;height:420px;border-radius:50%;
+  background:var(--accent-soft);filter:blur(6px);opacity:.55;pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:var(--space-5);align-items:end;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:8px 14px;border:1px solid var(--line);
+  border-radius:999px;background:var(--card);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2.6s ease-in-out infinite}
+h1{margin:0 0 22px;font-family:Georgia,"Nanum Myeongjo","Noto Serif KR",serif;
+  font-size:clamp(2.7rem,5.4vw,4.4rem);line-height:1.06;letter-spacing:-.035em;font-weight:700}
+.lead{margin:0 0 30px;max-width:36em;font-size:19px;line-height:1.72;color:var(--ink-2)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 34px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;min-width:56px;
+  padding:0 24px;border-radius:999px;font-size:16px;font-weight:700;text-decoration:none;
+  transition:transform .18s ease,background-color .18s ease,color .18s ease}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:hover{transform:translateY(-2px)}
+.stats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stats li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.stats strong{display:block;font-size:30px;line-height:1.15;letter-spacing:-.03em}
+.stats span{display:block;margin-top:4px;font-size:14px;color:var(--muted);line-height:1.5}
+.hero-card{background:var(--ink);color:#eef1f6;border-radius:26px;padding:30px;box-shadow:var(--shadow);align-self:end}
+.hero-card h2{margin:0 0 8px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#aab3c2}
+.hero-card p{margin:0 0 20px;color:#d5dbe5;font-size:16px;line-height:1.65}
+.terminal{background:#0b0d11;border:1px solid #2a3038;border-radius:14px;padding:16px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13.5px;line-height:1.85;color:#cfd6e2;overflow-x:auto}
+.terminal .p{color:#7ee0b0}
+.terminal .c{color:#8ea0b8}
+.cardfoot{margin:18px 0 0;font-size:13.5px;line-height:1.6;color:#9aa7b8}
+/* ── 섹션 ─────────────────────────────────────────────── */
+section{padding:var(--space-5) 0}
+.kicker{margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+h2{margin:0 0 14px;font-size:clamp(1.7rem,2.6vw,2.45rem);line-height:1.2;letter-spacing:-.03em}
+h3{margin:0 0 8px;font-size:20px;line-height:1.35;letter-spacing:-.02em}
+.section-lead{margin:0 0 34px;max-width:44em;color:var(--ink-2);font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);
+  transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px)}
+.card .num{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-weight:800;font-size:14px;margin-bottom:14px}
+.card p{margin:0;color:var(--ink-2);font-size:16px;line-height:1.7}
+.band{background:var(--paper-2);border-block:1px solid var(--line)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.steps .s{display:block;margin-bottom:9px;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--accent)}
+.steps strong{display:block;margin-bottom:6px;font-size:17px}
+.steps p{margin:0;color:var(--ink-2);font-size:15px;line-height:1.65}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:16px}
+th,td{text-align:left;padding:15px 20px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
+tr:last-child td{border-bottom:0}
+td strong{font-variant-numeric:tabular-nums}
+.note{margin:26px 0 0;padding:20px 22px;border-left:4px solid var(--accent);background:var(--card);border-radius:0 var(--radius) var(--radius) 0;
+  color:var(--ink-2);font-size:15.5px;line-height:1.7}
+.quote{padding:var(--space-5) 0}
+.quote blockquote{margin:0;padding:34px 36px;background:var(--ink);color:#f2f5f9;border-radius:26px;box-shadow:var(--shadow)}
+.quote p{margin:0 0 14px;font-family:Georgia,"Nanum Myeongjo","Noto Serif KR",serif;font-size:clamp(1.3rem,2.1vw,1.75rem);line-height:1.5;letter-spacing:-.02em}
+.quote footer{background:none;border:0;padding:0;color:#a9b3c2;font-size:14px}
+/* ── 푸터 ─────────────────────────────────────────────── */
+footer{background:#111318;color:#c9d0da;padding:56px 0 40px;margin-top:var(--space-5)}
+footer .cols{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:32px}
+footer .fh{margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9aa4b3}
+footer p{margin:0;color:#aeb7c4;font-size:15px;line-height:1.7}
+footer ul{list-style:none;margin:0;padding:0}
+footer li{margin:0}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#e7ebf1;text-decoration:none;font-size:15px;transition:color .18s ease}
+footer a:hover{color:#fff}
+.legal{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;
+  margin-top:38px;padding-top:22px;border-top:1px solid #252a32;color:#98a2b1;font-size:14px}
+@keyframes pulse{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero .wrap > *{animation:rise .62s cubic-bezier(.2,.8,.2,1) both}
+.hero .wrap > *:nth-child(2){animation-delay:.08s}
+@media (max-width:1024px){
+  .hero .wrap{grid-template-columns:1fr;align-items:start}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  footer .cols{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  body{font-size:17px}
+  .wrap{width:min(1160px,100% - 28px)}
+  .topbar .wrap{min-height:64px}
+  .topnav{gap:2px}
+  .topnav a{padding:0 10px;font-size:14px}
+  .topnav a.cta{padding:0 12px}
+  .hero{padding:44px 0 36px}
+  h1{font-size:clamp(2.1rem,9vw,2.8rem)}
+  .lead{font-size:17.5px}
+  .stats{grid-template-columns:1fr 1fr}
+  .grid,.steps{grid-template-columns:1fr}
+  footer .cols{grid-template-columns:1fr}
+  .quote blockquote{padding:26px 22px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark">S</span>SocialOS</a>
+    <nav class="topnav" aria-label="주요 메뉴">
+      <a href="#features">기능</a>
+      <a href="#story">구성</a>
+      <a href="#facts">실측</a>
+      <a class="cta" href="https://github.com/changgi/socialos">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow"><span class="dot"></span>AI SOCIAL · CARD NEWS · CONTENT OPS</p>
+        <h1>전략에서 카드뉴스까지,<br>한 화면에서 끝냅니다</h1>
+        <p class="lead">감사·캘린더·훅·브랜드·세일즈·성장 일곱 도구가 같은 작업대에 앉아 있습니다. AI가 만든 문장을 캔버스 편집기에서 다듬고, 30일 캘린더에 바로 얹습니다.</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#features">무엇을 하는가</a>
+          <a class="btn ghost" href="https://github.com/changgi/socialos">코드 보기</a>
+        </div>
+        <ul class="stats"><li><strong>14,331</strong><span>줄 TypeScript</span></li>
+<li><strong>7</strong><span>전략 도구</span></li>
+<li><strong>18</strong><span>업적 배지</span></li>
+<li><strong>1</strong><span>화면</span></li></ul>
+      </div>
+      <aside class="hero-card">
+        <h2>Quick start</h2>
+        <p>Python 3.10+ · FastAPI 서버 하나와 정적 앱 하나로 돕니다.</p>
+        <div class="terminal"><span class="c"># 설치</span><br>pip install -r requirements.txt<br>cp .env.example .env<br><span class="c"># 실행</span><br><span class="p">python server.py</span><br><span class="c"># → http://localhost:8000</span></div>
+        <p class="cardfoot">구성 · FastAPI / TypeScript SPA / Canvas editor / Anthropic</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <p class="kicker">Capabilities</p>
+      <h2>일곱 개의 도구, 하나의 흐름</h2>
+      <p class="section-lead">도구를 따로 쓰지 않도록 결과가 다음 도구의 입력이 됩니다. 오늘 만든 전략이 이번 달 캘린더와 카드뉴스로 이어집니다.</p>
+      <div class="grid"><article class="card"><span class="num">01</span><h3>소셜 미디어 감사</h3><p>현재 채널의 위치를 진단하고, 무엇을 먼저 고쳐야 하는지 우선순위로 정리합니다.</p></article>
+<article class="card"><span class="num">02</span><h3>30일 콘텐츠 캘린더</h3><p>한 달치 주제·형식·발행일을 짜고, 리마인더와 콘텐츠 캘린더 뷰로 관리합니다.</p></article>
+<article class="card"><span class="num">03</span><h3>바이럴 훅 생성기</h3><p>첫 문장에서 멈추게 만드는 훅을 여러 각도로 뽑아 A/B로 비교합니다.</p></article>
+<article class="card"><span class="num">04</span><h3>카드뉴스 에디터</h3><p>캔버스 위에서 제목·본문 타이포, 자간, 그림자 프리셋, 자동 크기 맞춤을 조절하고 이미지로 내보냅니다.</p></article>
+<article class="card"><span class="num">05</span><h3>브랜드·세일즈·성장</h3><p>퍼스널 브랜드 서사, 세일즈 카피, 성장 실험을 각각의 도구로 분리해 실행합니다.</p></article>
+<article class="card"><span class="num">06</span><h3>기록과 분석</h3><p>히스토리·비교·즐겨찾기, 도구별 사용 분포와 성과 패턴을 한눈에 봅니다.</p></article></div>
+      <p class="note">API 키는 .env.example의 자리표시자로만 안내하며, 저장소에는 어떤 키도 들어 있지 않습니다. 브라우저에 입력한 키는 서버로만 전달되고 파일로 남기지 않습니다.</p>
+    </div>
+  </section>
+
+  <section class="band" id="story">
+    <div class="wrap">
+      <p class="kicker">How it works</p>
+      <h2>오늘의 한 편이 만들어지는 순서</h2>
+      <p class="section-lead">프로필을 한 번 적어 두면, 이후 모든 도구가 같은 브랜드 목소리를 기억합니다.</p>
+      <ol class="steps"><li><span class="s">STEP 1</span><strong>프로필</strong><p>채널·타깃·톤을 적어 브랜드 기준을 세웁니다.</p></li>
+<li><span class="s">STEP 2</span><strong>전략</strong><p>일곱 도구 중 필요한 것을 골라 AI 전략을 생성합니다.</p></li>
+<li><span class="s">STEP 3</span><strong>편집</strong><p>카드뉴스 에디터에서 문장과 타이포를 다듬고 이미지로 뽑습니다.</p></li>
+<li><span class="s">STEP 4</span><strong>발행</strong><p>30일 캘린더에 얹고 리마인더로 발행 리듬을 유지합니다.</p></li></ol>
+    </div>
+  </section>
+
+  <section id="facts">
+    <div class="wrap">
+      <p class="kicker">Measured</p>
+      <h2>앱의 실제 크기</h2>
+      <p class="section-lead">패키지 안의 파일을 직접 센 값입니다. 한 파일에 기능이 몰려 있어 숫자가 큽니다.</p>
+      <div class="tablewrap"><table><thead><tr><th>파일</th><th>줄 수</th><th>역할</th></tr></thead><tbody><tr><td>static/app.ts</td><td><strong>14,331줄</strong></td><td>화면·상태·도구·에디터 전체 로직</td></tr><tr><td>static/app.js</td><td><strong>16,664줄</strong></td><td>브라우저에서 도는 컴파일 결과</td></tr><tr><td>static/styles.css</td><td><strong>351줄</strong></td><td>다크 테마 디자인 시스템</td></tr><tr><td>server.py</td><td><strong>223줄</strong></td><td>FastAPI · Anthropic 프록시</td></tr><tr><td>전략 도구</td><td><strong>7종</strong></td><td>감사·캘린더·훅·인게이지먼트·브랜드·세일즈·성장</td></tr><tr><td>업적</td><td><strong>18종</strong></td><td>연속 사용·목표 달성·탐색 보상</td></tr></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="quote">
+    <div class="wrap">
+      <blockquote>
+        <p>“좋은 글을 쓰는 것과 매일 올리는 것은 다른 일이다. 후자를 자동화하려고 만들었다.”</p>
+        <footer>— SocialOS v11, 2026-03-15</footer>
+      </blockquote>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <p class="fh">SocialOS</p>
+        <p>AI 소셜 미디어 운영 작업대. Claude 웹세션(2026년 3월)의 SocialOS v11을 정리해 공개했습니다.</p>
+      </div>
+      <div>
+        <p class="fh">바로가기</p>
+        <ul>
+          <li><a href="https://github.com/changgi/socialos">GitHub 저장소</a></li>
+          <li><a href="#features">핵심 기능</a></li>
+          <li><a href="#facts">실측 지표</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fh">정보</p>
+        <ul>
+          <li><a href="https://github.com/changgi/socialos#보안마스킹-노트">보안·마스킹</a></li><li><a href="#facts">실측 기준</a></li>
+          <li><a href="mailto:warpies@gmail.com">문의</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 송창기 · SocialOS</span>
+      <span>출처: Claude 웹세션 산출물 2026-03-15 · 정리 2026-12-06</span>
+      <span>v11.0.0 · 최종 갱신 2026-12-06</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

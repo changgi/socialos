@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SocialOS Debug</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  #debug-panel {
+    position:fixed;top:0;right:0;width:400px;height:100vh;
+    background:#0a0a0a;border-left:2px solid #f59e0b;
+    padding:12px;overflow-y:auto;z-index:99999;
+    font-family:monospace;font-size:11px;color:#f59e0b;
+  }
+  #debug-panel h3{color:#fff;margin:0 0 8px;font-size:13px;}
+  .dbg-ok{color:#10b981;} .dbg-err{color:#ef4444;} .dbg-ts{color:#6b7280;font-size:10px;}
+</style>
+</head>
+<body>
+<div id="debug-panel">
+  <h3>🔍 CardNews Debug Panel</h3>
+  <div id="dbg-log"></div>
+</div>
+<div id="toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1c1c28;color:#d0d0e0;padding:10px 20px;border-radius:8px;z-index:9999;display:none;font-size:13px;border:1px solid #2a2a3a"></div>
+<script>
+// Intercept console.log for debug panel
+const dbgLog = document.getElementById('dbg-log');
+const origLog = console.log;
+const origError = console.error;
+const addDbg = (msg, type) => {
+  const div = document.createElement('div');
+  div.className = type === 'err' ? 'dbg-err' : 'dbg-ok';
+  const ts = new Date().toLocaleTimeString('ko-KR', {hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  div.innerHTML = `<span class="dbg-ts">[${ts}]</span> ${String(msg).slice(0,200)}`;
+  dbgLog.appendChild(div);
+  dbgLog.scrollTop = dbgLog.scrollHeight;
+};
+console.log = (...args) => { origLog(...args); addDbg(args.join(' '), 'ok'); };
+console.error = (...args) => { origError(...args); addDbg('ERR: '+args.join(' '), 'err'); };
+window.onerror = (msg, src, line, col, err) => {
+  addDbg(`UNCAUGHT: ${msg} @ line ${line}:${col}`, 'err');
+};
+window.onunhandledrejection = (e) => { addDbg('PROMISE: '+e.reason, 'err'); };
+addDbg('디버그 패널 시작', 'ok');
+</script>
+<script src="app_debug.js"></script>
+</body>
+</html>
