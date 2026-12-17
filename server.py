@@ -1,6 +1,6 @@
 """SocialOS – FastAPI backend"""
 from __future__ import annotations
-import json, os, sys, pathlib, traceback, logging, time
+import hmac, json, os, sys, pathlib, traceback, logging, time
 from datetime import datetime
 from typing import Any
 
@@ -48,7 +48,7 @@ except Exception as e:
 try:
     from fastapi import FastAPI, HTTPException, Request
     from fastapi.middleware.cors import CORSMiddleware
-    from fastapi.responses import FileResponse, StreamingResponse
+    from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
     from pydantic import BaseModel
     import fastapi, uvicorn
     log.info(f"fastapi: {fastapi.__version__}, uvicorn: {uvicorn.__version__}")
@@ -88,7 +88,9 @@ except Exception as e:
 # ── API key ───────────────────────────────────────────────────────────────────
 _api_key = os.environ.get("ANTHROPIC_API_KEY", "")
 if _api_key:
-    log.info(f"API Key: {_api_key[:12]}... (길이:{len(_api_key)})")
+    # 키 앞자리조차 남기지 않는다 — socialos.log 는 작업 폴더에 그대로 남고, 앞자리만으로도
+    # 키 종류·계정이 드러나며 로그를 공유·백업할 때 함께 새어 나간다.
+    log.info("API Key: 설정됨 ✓ (값은 로그에 남기지 않음)")
 else:
     log.warning("ANTHROPIC_API_KEY 없음 — AI 기능 사용 불가. .env 파일을 확인하세요.")
 
@@ -104,7 +106,53 @@ except Exception as e:
 
 # ── App ───────────────────────────────────────────────────────────────────────
 app = FastAPI()
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+# CORS: 화면은 이 서버가 같은 출처로 내려 주므로 기본값은 «허용 없음»(같은 출처만).
+#   다른 출처에서 부를 일이 있으면 SOCIALOS_ALLOWED_ORIGINS 에 쉼표로 적는다.
+#   예전처럼 "*" 로 열어 두면 아무 웹사이트나 방문자 브라우저에서 이 서버의 키를 쓸 수 있었다.
+_allowed_origins = [
+    o.strip() for o in os.environ.get("SOCIALOS_ALLOWED_ORIGINS", "").split(",") if o.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_allowed_origins,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-API-Token", "Authorization"],
+)
+
+# ── 접속 제한 ────────────────────────────────────────────────────────────────
+# 이 서버는 사용자의 Anthropic 키로 모델을 부른다. run.sh 가 0.0.0.0 으로 열어 두어
+# 같은 와이파이의 누구나(포트가 열려 있으면 인터넷에서도) /api/stream 을 불러 키를 쓸 수 있었다.
+# 같은 컴퓨터(루프백) 요청은 그대로 받고, 다른 주소에서 온 /api/* 요청은 SOCIALOS_API_TOKEN 이 맞아야 한다.
+LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient", None, ""}
+API_TOKEN = os.environ.get("SOCIALOS_API_TOKEN", "")
+
+
+def _is_loopback(host: str | None) -> bool:
+    return (host or "") in LOOPBACK_HOSTS
+
+
+@app.middleware("http")
+async def guard_remote_api(request: Request, call_next):
+    if request.url.path.startswith("/api/") and not _is_loopback(
+        request.client.host if request.client else None
+    ):
+        given = request.headers.get("x-api-token") or ""
+        auth = request.headers.get("authorization") or ""
+        if not given and auth.lower().startswith("bearer "):
+            given = auth[7:].strip()
+        if not API_TOKEN or not hmac.compare_digest(given, API_TOKEN):
+            log.warning(f"원격 /api 요청 차단: {request.client.host if request.client else '?'}")
+            return JSONResponse(
+                {
+                    "detail": (
+                        "이 서버는 같은 컴퓨터에서만 열려 있습니다 — 다른 기기에서 쓰려면 "
+                        "서버에 SOCIALOS_API_TOKEN 을 설정하고 X-API-Token 머리글로 보내세요"
+                    )
+                },
+                status_code=401,
+            )
+    return await call_next(request)
+
 
 # ── 요청 로깅 미들웨어 ────────────────────────────────────────────────────────
 @app.middleware("http")

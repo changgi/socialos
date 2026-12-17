@@ -555,7 +555,7 @@ function renderMarkdown(text, color) {
             wrap.appendChild(el);
             continue;
         }
-        const applyBold = (s) => s.replace(/\*\*(.+?)\*\*/g, '<strong style="color:#eee;font-weight:800">$1</strong>');
+        const applyBold = (s) => escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong style="color:#eee;font-weight:800">$1</strong>');
         if (raw.startsWith("- ") || raw.startsWith("• ")) {
             const row = h("div", { class: "li-wrap" });
             const arrow = h("span", { class: "li-arrow", style: `color:${color}` });
@@ -748,7 +748,7 @@ function buildHome() {
     const greetTag = h("div", { class: "mono", style: "font-size:11px;color:#FF6B35;letter-spacing:2px;margin-bottom:5px" });
     greetTag.textContent = "안녕하세요 👋";
     const greetTitle = h("h1", { style: "font-size:30px;font-weight:900;letter-spacing:-1.5px;line-height:1.1" });
-    greetTitle.innerHTML = `${state.profile?.name ?? "전략가"}님의<br><span style="color:#FF6B35">AI 전략 센터</span>`;
+    greetTitle.innerHTML = `${escapeHtml(state.profile?.name ?? "전략가")}님의<br><span style="color:#FF6B35">AI 전략 센터</span>`;
     greetLeft.appendChild(greetTag);
     greetLeft.appendChild(greetTitle);
     if (state.profile) {
@@ -2380,7 +2380,9 @@ function showChat(tool, strategy) {
         inp.value = "";
         sendBtn.setAttribute("disabled", "true");
         const userBubble = h("div", { class: "chat-msg user" });
-        userBubble.innerHTML = `<div class="chat-bubble user" style="--accent:${tool.color}">${q}</div>`;
+        const userText = h("div", { class: "chat-bubble user", style: `--accent:${tool.color}` });
+        userText.textContent = q;
+        userBubble.appendChild(userText);
         chatArea.appendChild(userBubble);
         const aiBubble = h("div", { class: "chat-msg" });
         const aiContent = h("div", { class: "chat-bubble ai" });
@@ -15156,7 +15158,9 @@ function highlightText(text, query, color) {
     return escapeHtml(text).replace(new RegExp(esc, "gi"), m => `<mark style="background:${color}35;color:${color};border-radius:2px;padding:0 2px">${m}</mark>`);
 }
 function escapeHtml(s) {
-    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return String(s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 const pomodoro = {
     running: false,

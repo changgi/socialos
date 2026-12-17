@@ -728,8 +728,9 @@ function renderMarkdown(text: string, color: string): HTMLElement {
     if (raw.startsWith("### ")) {
       const el = h("h3"); el.textContent = raw.slice(4); wrap.appendChild(el); continue;
     }
+    // 모델이 돌려준 글은 그대로 HTML 이 될 수 있다 — 먼저 이스케이프하고 **...** 만 굵게 바꾼다.
     const applyBold = (s: string): string =>
-      s.replace(/\*\*(.+?)\*\*/g, '<strong style="color:#eee;font-weight:800">$1</strong>');
+      escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong style="color:#eee;font-weight:800">$1</strong>');
     if (raw.startsWith("- ") || raw.startsWith("• ")) {
       const row = h("div", { class: "li-wrap" });
       const arrow = h("span", { class: "li-arrow", style: `color:${color}` }); arrow.textContent = "▸";
@@ -888,7 +889,7 @@ function buildHome(): HTMLElement {
   const greetLeft = h("div");
   const greetTag = h("div", { class: "mono", style: "font-size:11px;color:#FF6B35;letter-spacing:2px;margin-bottom:5px" }); greetTag.textContent = "안녕하세요 👋";
   const greetTitle = h("h1", { style: "font-size:30px;font-weight:900;letter-spacing:-1.5px;line-height:1.1" });
-  greetTitle.innerHTML = `${state.profile?.name ?? "전략가"}님의<br><span style="color:#FF6B35">AI 전략 센터</span>`;
+  greetTitle.innerHTML = `${escapeHtml(state.profile?.name ?? "전략가")}님의<br><span style="color:#FF6B35">AI 전략 센터</span>`;
   greetLeft.appendChild(greetTag); greetLeft.appendChild(greetTitle);
 
   if (state.profile) {
@@ -2395,7 +2396,10 @@ function showChat(tool: Tool, strategy: string): void {
     if (!q) return;
     messages = [...messages, {role:"user",content:q}];
     inp.value = ""; sendBtn.setAttribute("disabled","true");
-    const userBubble = h("div", { class: "chat-msg user" }); userBubble.innerHTML = `<div class="chat-bubble user" style="--accent:${tool.color}">${q}</div>`; chatArea.appendChild(userBubble);
+    const userBubble = h("div", { class: "chat-msg user" });
+    const userText = h("div", { class: "chat-bubble user", style: `--accent:${tool.color}` });
+    userText.textContent = q;  // 사용자가 쓴 글을 HTML 로 해석하지 않는다
+    userBubble.appendChild(userText); chatArea.appendChild(userBubble);
     const aiBubble = h("div", { class: "chat-msg" }); const aiContent = h("div", { class: "chat-bubble ai" }); aiBubble.appendChild(aiContent); chatArea.appendChild(aiBubble);
     const dotsEl = renderDots(tool.color); aiContent.appendChild(dotsEl);
     chatArea.scrollTop = chatArea.scrollHeight;
@@ -13017,7 +13021,9 @@ function highlightText(text: string, query: string, color: string): string {
 }
 
 function escapeHtml(s: string): string {
-  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  return String(s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
 
 // ── Pomodoro Global State ─────────────────────────────────────────────────

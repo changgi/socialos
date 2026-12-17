@@ -6,10 +6,14 @@ cd /d "%~dp0"
 
 REM -- Always read .env first --
 set "PORT=8000"
+REM 기본은 이 컴퓨터에서만. 다른 기기에서 열려면 .env 에 SOCIALOS_HOST=0.0.0.0 과 SOCIALOS_API_TOKEN 을 넣으세요.
+set "SOCIALOS_HOST=127.0.0.1"
 if exist ".env" (
     for /f "usebackq tokens=1,* delims==" %%A in (".env") do (
         if "%%A"=="ANTHROPIC_API_KEY" set "ANTHROPIC_API_KEY=%%B"
         if "%%A"=="PORT" set "PORT=%%B"
+        if "%%A"=="SOCIALOS_HOST" set "SOCIALOS_HOST=%%B"
+        if "%%A"=="SOCIALOS_API_TOKEN" set "SOCIALOS_API_TOKEN=%%B"
     )
 ) else (
     echo  .env not found. Run install.bat first.
@@ -37,7 +41,7 @@ echo.
 
 start /b cmd /c "timeout /t 2 >nul && start http://localhost:!PORT!"
 
-uvicorn server:app --host 0.0.0.0 --port !PORT!
+uvicorn server:app --host !SOCIALOS_HOST! --port !PORT!
 echo.
 echo  Server stopped.
 pause
