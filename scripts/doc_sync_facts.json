@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "updated": "2026-12-20",
+  "note": "문서에 적힌 수치의 '지금 값'과 '지난 값'. 지난 값이 현재 주장으로 남아 있으면 scripts/verify_doc_sync.py 가 잡는다. 값은 README 와 저장소 실물에서 다시 잰 것만 적는다(2026-12-20).",
+  "scan": [
+    "README.md"
+  ],
+  "history_window_lines": 6,
+  "history_markers": [
+    "\\b20\\d{2}-\\d{2}-\\d{2}\\b",
+    "\\b20\\d{2}\\.\\s?\\d{2}\\.\\s?\\d{2}\\b",
+    "\\b20\\d{2}년\\s?\\d{1,2}월",
+    "\\b[0-9a-f]{7,40}\\b"
+  ],
+  "keep_marker": "doc-sync:keep",
+  "exempt_files": {},
+  "history_files": {},
+  "facts": [
+    {
+      "id": "server-lines",
+      "project": "socialos",
+      "label": "server.py 줄 수",
+      "value": "271",
+      "as_of": "2026-12-20",
+      "source": "README 실측 표 「server.py | 271」 ↔ server.py splitlines() = 271 (2026-12-18 bf20c7d 원격 가드·경로 탈출 가드가 더해지기 전 223)",
+      "stale": [
+        "| 223 |",
+        "server.py` | 223"
+      ],
+      "severity": "fail",
+      "why": "원격 접속 가드(main 브랜치 2026-12-18)가 server.py 에 더해져 223줄에서 271줄로 늘었는데 README 실측 표가 223 그대로였다.",
+      "probe": {
+        "kind": "command",
+        "command": "{py} -c \"import pathlib; print(len(pathlib.Path('server.py').read_text(encoding='utf-8').splitlines()))\""
+      }
+    },
+    {
+      "id": "app-ts-lines",
+      "project": "socialos",
+      "label": "static/app.ts 줄 수",
+      "value": "14337",
+      "as_of": "2026-12-20",
+      "source": "README 실측 표 「static/app.ts | 14,337」 ↔ static/app.ts splitlines() = 14,337 (HEAD bf20c7d)",
+      "stale": [
+        "14,331"
+      ],
+      "severity": "fail",
+      "why": "화면·로직이 늘어난 뒤 README 세 곳(머리줄·실측 표·구조도)의 14,331 이 그대로였다.",
+      "probe": {
+        "kind": "command",
+        "command": "{py} -c \"import pathlib; print(len(pathlib.Path('static/app.ts').read_text(encoding='utf-8').splitlines()))\""
+      }
+    },
+    {
+      "id": "app-js-lines",
+      "project": "socialos",
+      "label": "static/app.js 줄 수(컴파일 결과)",
+      "value": "16668",
+      "as_of": "2026-12-20",
+      "source": "README 실측 표 「static/app.js | 16,668」 ↔ static/app.js splitlines() = 16,668 (HEAD bf20c7d)",
+      "stale": [
+        "16,664"
+      ],
+      "severity": "fail",
+      "why": "컴파일 결과가 16,664줄에서 16,668줄로 늘었는데 README 실측 표가 옛 값이었다.",
+      "probe": {
+        "kind": "command",
+        "command": "{py} -c \"import pathlib; print(len(pathlib.Path('static/app.js').read_text(encoding='utf-8').splitlines()))\""
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # 🎨 SocialOS — AI 소셜 미디어 운영 작업대
 
 > **7개 전략 도구 + 30일 캘린더 + 카드뉴스 캔버스 에디터를 한 화면에**
-> FastAPI 백엔드 · TypeScript 14,331줄 프론트 · Anthropic API
+> FastAPI 백엔드 · TypeScript 14,337줄 프론트 · Anthropic API
 
 **전시 페이지** · https://socialos.archives.ai.kr
 
@@ -30,10 +30,10 @@ SocialOS는 그 네 단계를 한 화면에 붙였습니다.
 
 | 파일 | 줄 수 | 역할 |
 |---|---|---|
-| `static/app.ts` | 14,331 | 화면·상태·도구·에디터 전체 로직 |
-| `static/app.js` | 16,664 | 브라우저 실행용 컴파일 결과 |
+| `static/app.ts` | 14,337 | 화면·상태·도구·에디터 전체 로직 |
+| `static/app.js` | 16,668 | 브라우저 실행용 컴파일 결과 |
 | `static/styles.css` | 351 | 다크 테마 디자인 시스템 |
-| `server.py` | 223 | FastAPI · Anthropic 프록시 |
+| `server.py` | 271 | FastAPI · Anthropic 프록시 |
 | `static/index.html` | — | 앱 셸 |
 
 ## 빠른 시작
@@ -59,7 +59,7 @@ python server.py
 server.py            FastAPI 서버 · Anthropic 프록시
 static/
 ├── index.html       앱 셸
-├── app.ts           전체 로직 (14,331줄)
+├── app.ts           전체 로직 (14,337줄)
 ├── app.js           컴파일 결과
 └── styles.css       디자인 시스템
 tsconfig.json        TypeScript 설정
@@ -71,17 +71,15 @@ requirements.txt     fastapi · uvicorn · anthropic · dotenv
 - 저장소에 API 키가 없습니다. `.env.example`은 `sk-ant-여기에-API키를-입력하세요` 자리표시자입니다.
 - `.env`는 `.gitignore`로 제외했습니다.
 - 앱은 사용자가 입력한 키를 서버 메모리에서만 사용하고 파일로 저장하지 않습니다.
+- `/api/*` 는 같은 컴퓨터(루프백) 요청만 통과하고, 다른 주소에서 오면 `SOCIALOS_API_TOKEN`(`X-API-Token` 또는 `Authorization: Bearer`)이 맞아야 합니다. CORS 는 기본 «허용 없음»이고 `SOCIALOS_ALLOWED_ORIGINS` 로만 엽니다.
+- `static/` 밖을 가리키는 정적 파일 경로(`../server.py` 등)는 403 으로 막습니다 — `tests/test_static_guard.py` 가 지킵니다.
 
 ## CI 워크플로
 
-`.github/workflows/ci.yml`은 저장소에 그대로 두면 GitHub App의 `workflows` 권한 제한으로 푸시가 거부되어
-`ci/github-workflows/ci.yml`로 원문을 보존했습니다. CI를 켜려면:
+`.github/workflows/ci.yml` — push·PR `main` 마다 Python 3.12 로 ① `pip install -r requirements.txt pytest httpx`(시험 의존성) ② `python -m pytest -q`(서버 가드 시험) ③ 게이트 두 단계를 돌립니다.
 
-```bash
-mkdir -p .github/workflows
-cp ci/github-workflows/ci.yml .github/workflows/ci.yml
-# workflows 권한이 있는 토큰(또는 GitHub 웹 편집기)으로 커밋·푸시
-```
+- 게이트 자기시험 — `python3 scripts/gate_selftest.py`: 게이트(`pytest -q`)에 결함을 넣어 실제로 멈추는지 4케이스(깨끗한 상태 1 + 원격 `/api` 가드 제거 · CORS `*` 복원 · 정적 경로 탈출 가드 제거 3)
+- 문서–코드 수치 동기화 — `python3 scripts/verify_doc_sync.py --gate`: README 실측 표의 `server.py` 271줄 · `static/app.ts` 14,337줄 · `static/app.js` 16,668줄을 저장소 실물과 대조
 
 ## 출처
 

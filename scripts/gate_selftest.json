@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "_note": "게이트 결함 주입 자기시험 스펙 — socialos. '결함이 있을 때 빨강 / 없을 때 초록'을 한 쌍으로 둔다. 실행: python3 scripts/gate_selftest.py (scripts/ 기준 ../ 가 저장소 뿌리). 게이트는 pytest — tests/test_remote_guard.py(원격 /api 가드·CORS·토큰) + tests/test_static_guard.py(정적 경로 탈출). 실측(2026-12-20): 8 passed · 1 skipped(ANTHROPIC_API_KEY 없을 때 키 로그 시험).",
+  "root": "..",
+  "timeout": 120,
+  "cases": [
+    {
+      "id": "clean-remote-and-static-guard-tests",
+      "why": "망가뜨리지 않은 상태에서 원격 /api 가드 시험 7개(루프백 통과 · 원격 무토큰 401 · 틀린 토큰 401 · 맞는 토큰 통과 · /health 공개 · CORS 와일드카드 아님 · 키 로그 미기록)와 정적 경로 탈출 가드 시험 2개가 초록인가",
+      "mutations": [],
+      "gate": "{py} -m pytest -q",
+      "expect": {
+        "exit": "zero"
+      }
+    },
+    {
+      "id": "remote-api-guard-removed",
+      "why": "guard_remote_api 의 /api/* 원격 요청 차단을 빼면(같은 네트워크의 누구나 사용자의 Anthropic 키로 모델을 부르는 열린 프록시 회귀 · CWE-306) 시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "server.py",
+          "find": "    if request.url.path.startswith(\"/api/\") and not _is_loopback(",
+          "replace": "    if False and not _is_loopback("
+        }
+      ],
+      "gate": "{py} -m pytest -q",
+      "expect": {
+        "exit": "nonzero"
+      }
+    },
+    {
+      "id": "cors-wildcard-restored",
+      "why": "CORSMiddleware 의 allow_origins 를 \"*\" 로 되돌리면(아무 웹사이트나 방문자 브라우저에서 이 서버의 키를 쓸 수 있는 회귀 · CWE-942) 시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "server.py",
+          "find": "    allow_origins=_allowed_origins,",
+          "replace": "    allow_origins=[\"*\"],"
+        }
+      ],
+      "gate": "{py} -m pytest -q",
+      "expect": {
+        "exit": "nonzero"
+      }
+    },
+    {
+      "id": "static-path-traversal-guard-removed",
+      "why": "serve_static 의 target.relative_to(STATIC_DIR) 경로 탈출 검사를 빼면(/..%2fserver.py 로 서버 소스·작업 폴더 파일이 내려가는 회귀 · CWE-22) 시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "server.py",
+          "find": "        target.relative_to(STATIC_DIR.resolve())",
+          "replace": "        pass"
+        }
+      ],
+      "gate": "{py} -m pytest -q",
+      "expect": {
+        "exit": "nonzero"
+      }
+    }
+  ]
+}
