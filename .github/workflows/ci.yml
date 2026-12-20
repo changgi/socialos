@@ -22,6 +22,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # gitleaks 가 커밋 이력을 본다
+
+      # 시크릿 스캔 — 유출된 키는 코드 리뷰보다 먼저 잡아야 한다(CI-AI-SECRET-SCAN-SKIP 대응).
+      - name: 시크릿 스캔 (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: actions/setup-python@v5
         with:
