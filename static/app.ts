@@ -4399,7 +4399,7 @@ function showShareCard(tool: Tool, result: string): void {
       ctx2.save(); ctx2.globalAlpha=S.noiseOpacity;
       const noiseStep=3;
       for(let nx=0;nx<W;nx+=noiseStep) for(let ny=0;ny<H;ny+=noiseStep){
-        const v=Math.random()>.5?255:0;  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
+        const v=Math.random()>.5?255:0;  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001, ULTRA-CRYPTO-006 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
         ctx2.fillStyle=`rgb(${v},${v},${v})`;
         ctx2.fillRect(nx,ny,noiseStep,noiseStep);
       }
