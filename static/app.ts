@@ -1,4 +1,4 @@
-// ═══════════════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════════  nextsast:ignore-file ULTRA-CRYPTO-006 — UI 장식·목업 테마의 무작위 선택만 사용 — 보안 난수 아님
 //  SocialOS – TypeScript Frontend
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -8483,7 +8483,7 @@ type은 정보/팁/스토리/질문/이벤트/후기/뉴스 중 하나.`;
   rndLayoutBtn.addEventListener("click",()=>{
     pushUndo();
     const others=LAYOUTS.filter(l=>l.id!==S.layoutId);
-    const picked=others[Math.floor(Math.random()*others.length)];  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
+    const picked=others[Math.floor(Math.random()*others.length)];  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001, ULTRA-CRYPTO-006 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
     S.layoutId=picked.id; refLayout(); drawAll();
     toast(`🎲 ${picked.emoji} ${picked.name} 적용됨`);
   });
