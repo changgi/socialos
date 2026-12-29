@@ -5862,7 +5862,7 @@ function showShareCard(tool: Tool, result: string): void {
         drawBg(ctx,W,H);
         if(pg===0){
           // Large number label
-          const numStr = String(Math.floor(Math.random()*12+1)).padStart(2,"0");  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
+          const numStr = String(Math.floor(Math.random()*12+1)).padStart(2,"0");  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001, ULTRA-CRYPTO-006 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
           const labelStr = S.customLabel||numStr;
           ctx.font=`900 ${Math.round(H*.18)}px ${fstk(S.fontAccent)}`;
           ctx.fillStyle=S.accentColor; ctx.textAlign="left";
