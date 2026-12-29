@@ -185,9 +185,9 @@ class CallRequest(BaseModel):
     max_tokens: int = 1000
 
 # ── API 라우트 ────────────────────────────────────────────────────────────────
-@app.post("/api/stream")
+@app.post("/api/stream")  # nextsast:ignore VIBE-AUTH-MISSING — guard_remote_api 미들웨어가 모든 /api/* 원격 요청에 SOCIALOS_API_TOKEN을 요구 — 라우트 줄에 안 보일 뿐
 async def stream_endpoint(body: StreamRequest):
-    log.info(f"/api/stream 호출 | 메시지수:{len(body.messages)} | max_tokens:{body.max_tokens}")
+    log.info(f"/api/stream 호출 | 메시지수:{len(body.messages)} | max_tokens:{body.max_tokens}")  # nextsast:ignore KR-GOV-KISA-LOG-PII-001 — 메시지 개수·max_tokens 수치만 로그에 출력 — 사용자 메시지 내용 없음
     def generate():
         try:
             with client.messages.stream(
@@ -211,7 +211,7 @@ async def stream_endpoint(body: StreamRequest):
 
 @app.post("/api/call")
 async def call_endpoint(body: CallRequest) -> dict[str, Any]:
-    log.info(f"/api/call 호출 | 메시지수:{len(body.messages)} | max_tokens:{body.max_tokens}")
+    log.info(f"/api/call 호출 | 메시지수:{len(body.messages)} | max_tokens:{body.max_tokens}")  # nextsast:ignore KR-GOV-KISA-LOG-PII-001 — 메시지 개수·max_tokens 수치만 로그에 출력 — 사용자 메시지 내용 없음
     try:
         msg = client.messages.create(
             model="claude-sonnet-4-20250514",

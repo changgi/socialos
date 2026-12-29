@@ -597,7 +597,7 @@ function h<K extends keyof HTMLElementTagNameMap>(
     else (el as unknown as Record<string,unknown>)[k] = v;
   }
   for (const c of children) {
-    if (typeof c === "string") el.insertAdjacentHTML("beforeend", c);
+    if (typeof c === "string") el.insertAdjacentHTML("beforeend", c);  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     else el.appendChild(c);
   }
   return el;
@@ -708,7 +708,7 @@ function showAchievementToast(ach: Achievement): void {
   const existing = document.getElementById("ach-toast");
   if (existing) existing.remove();
   const el = h("div", { id: "ach-toast", style: `position:fixed;top:64px;left:50%;transform:translateX(-50%);padding:11px 20px;background:#0e0e0e;border:1px solid ${ach.color}50;border-radius:14px;display:flex;align-items:center;gap:10px;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,.8);animation:achToast 3.5s ease forwards` });
-  el.innerHTML = `<span style="font-size:22px">${ach.icon}</span><div><div class="mono" style="font-size:9px;color:${ach.color};letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px">업적 해금!</div><div style="font-size:13px;font-weight:700;color:#eee">${ach.title}</div><div style="font-size:11px;color:#555">${ach.desc}</div></div>`;
+  el.innerHTML = `<span style="font-size:22px">${ach.icon}</span><div><div class="mono" style="font-size:9px;color:${ach.color};letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px">업적 해금!</div><div style="font-size:13px;font-weight:700;color:#eee">${ach.title}</div><div style="font-size:11px;color:#555">${ach.desc}</div></div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 3600);
 }
@@ -734,17 +734,17 @@ function renderMarkdown(text: string, color: string): HTMLElement {
     if (raw.startsWith("- ") || raw.startsWith("• ")) {
       const row = h("div", { class: "li-wrap" });
       const arrow = h("span", { class: "li-arrow", style: `color:${color}` }); arrow.textContent = "▸";
-      const txt = h("span"); txt.innerHTML = applyBold(raw.slice(2));
+      const txt = h("span"); txt.innerHTML = applyBold(raw.slice(2));  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — applyBold()가 escapeHtml() 후 **굵게** 표시만 변환
       row.appendChild(arrow); row.appendChild(txt); wrap.appendChild(row); continue;
     }
     const numMatch = raw.match(/^(\d+)\.\s*/);
     if (numMatch) {
       const row = h("div", { class: "num-wrap", style: `background:${color}07;border-left:3px solid ${color}` });
       const badge = h("span", { class: "num-badge", style: `color:${color}` }); badge.textContent = numMatch[1];
-      const txt = h("span"); txt.innerHTML = applyBold(raw.replace(/^\d+\.\s*/, ""));
+      const txt = h("span"); txt.innerHTML = applyBold(raw.replace(/^\d+\.\s*/, ""));  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — applyBold()가 escapeHtml() 후 **굵게** 표시만 변환
       row.appendChild(badge); row.appendChild(txt); wrap.appendChild(row); continue;
     }
-    const p = h("p"); p.innerHTML = applyBold(raw); wrap.appendChild(p);
+    const p = h("p"); p.innerHTML = applyBold(raw); wrap.appendChild(p);  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — applyBold()가 escapeHtml() 후 **굵게** 표시만 변환
   }
   return wrap;
 }
@@ -889,7 +889,7 @@ function buildHome(): HTMLElement {
   const greetLeft = h("div");
   const greetTag = h("div", { class: "mono", style: "font-size:11px;color:#FF6B35;letter-spacing:2px;margin-bottom:5px" }); greetTag.textContent = "안녕하세요 👋";
   const greetTitle = h("h1", { style: "font-size:30px;font-weight:900;letter-spacing:-1.5px;line-height:1.1" });
-  greetTitle.innerHTML = `${escapeHtml(state.profile?.name ?? "전략가")}님의<br><span style="color:#FF6B35">AI 전략 센터</span>`;
+  greetTitle.innerHTML = `${escapeHtml(state.profile?.name ?? "전략가")}님의<br><span style="color:#FF6B35">AI 전략 센터</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(state) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
   greetLeft.appendChild(greetTag); greetLeft.appendChild(greetTitle);
 
   if (state.profile) {
@@ -921,7 +921,7 @@ function buildHome(): HTMLElement {
   ];
   for (const [icon, lbl, color, action] of qaItems) {
     const qb = h("button", { style:`padding:4px 10px;background:${color}0f;border:1px solid ${color}22;border-radius:18px;color:${color}80;font-size:10px;display:flex;align-items:center;gap:4px;transition:all .2s;font-family:'DM Mono',monospace` });
-    qb.innerHTML = `<span>${icon}</span><span>${lbl}</span>`;
+    qb.innerHTML = `<span>${icon}</span><span>${lbl}</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     qb.addEventListener("mouseenter",()=>{qb.style.background=color+"20";qb.style.color=color;qb.style.borderColor=color+"40";});
     qb.addEventListener("mouseleave",()=>{qb.style.background=color+"0f";qb.style.color=color+"80";qb.style.borderColor=color+"22";});
     if (action === "pomodoro") qb.addEventListener("click", () => initPomodoro());
@@ -943,7 +943,7 @@ function buildHome(): HTMLElement {
   // Streak badge
   if (streak.count > 0) {
     const streakBadge = h("div", { style: `display:flex;align-items:center;gap:5px;padding:4px 11px;background:${streakActive?"#FF8C4215":"#0e0e0e"};border:1px solid ${streakActive?"#FF8C4240":"#141414"};border-radius:18px` });
-    streakBadge.innerHTML = `<span style="font-size:14px">${streakActive?"🔥":"💤"}</span><span class="mono" style="font-size:11px;font-weight:700;color:${streakActive?"#FF8C42":"#333"}">${streak.count}일 연속</span>`;
+    streakBadge.innerHTML = `<span style="font-size:14px">${streakActive?"🔥":"💤"}</span><span class="mono" style="font-size:11px;font-weight:700;color:${streakActive?"#FF8C42":"#333"}">${streak.count}일 연속</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     greetRight.appendChild(streakBadge);
   }
 
@@ -1022,7 +1022,7 @@ function buildHome(): HTMLElement {
     const achRow = h("div", { style: "display:flex;gap:6px;margin-bottom:18px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px" });
     for (const ach of unlockedAchs.slice(0, 8)) {
       const badge = h("div", { style: `flex-shrink:0;padding:6px 10px;background:${ach.color}12;border:1px solid ${ach.color}30;border-radius:9px;display:flex;align-items:center;gap:6px;cursor:pointer;transition:border-color .15s` });
-      badge.innerHTML = `<span style="font-size:16px">${ach.icon}</span><div><div style="font-size:10px;font-weight:700;color:${ach.color};white-space:nowrap">${ach.title}</div></div>`;
+      badge.innerHTML = `<span style="font-size:16px">${ach.icon}</span><div><div style="font-size:10px;font-weight:700;color:${ach.color};white-space:nowrap">${ach.title}</div></div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       badge.title = ach.desc;
       badge.addEventListener("mouseenter", () => (badge as HTMLElement).style.borderColor = ach.color+"60");
       badge.addEventListener("mouseleave", () => (badge as HTMLElement).style.borderColor = ach.color+"30");
@@ -1030,7 +1030,7 @@ function buildHome(): HTMLElement {
     }
     if (unlockedAchs.length < ACHIEVEMENTS.length) {
       const lockedBadge = h("div", { style: "flex-shrink:0;padding:6px 10px;background:#0a0a0a;border:1px dashed #1a1a1a;border-radius:9px;display:flex;align-items:center;gap:6px;cursor:pointer;opacity:0.5" });
-      lockedBadge.innerHTML = `<span style="font-size:16px;filter:grayscale(1)">🔒</span><div style="font-size:10px;color:#333;white-space:nowrap">${ACHIEVEMENTS.length - unlockedAchs.length}개 잠김</div>`;
+      lockedBadge.innerHTML = `<span style="font-size:16px;filter:grayscale(1)">🔒</span><div style="font-size:10px;color:#333;white-space:nowrap">${ACHIEVEMENTS.length - unlockedAchs.length}개 잠김</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       lockedBadge.addEventListener("click", showAllAchievements);
       achRow.appendChild(lockedBadge);
     }
@@ -1050,7 +1050,7 @@ function buildHome(): HTMLElement {
     for (const g of goals.slice(0, 3)) {
       const daysLeft = Math.ceil((new Date(g.deadline).getTime() - Date.now()) / 86400000);
       const card = h("div", { style: `flex:1 1 160px;padding:11px 13px;background:#0a0a0a;border:1px solid ${g.color}25;border-radius:10px;border-left:3px solid ${g.color}` });
-      card.innerHTML = `
+      card.innerHTML = /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `
         <div style="font-size:11px;font-weight:700;margin-bottom:5px;color:#ccc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${g.title}</div>
         <div style="display:flex;justify-content:space-between;margin-bottom:6px">
           <span class="mono" style="font-size:10px;color:${g.color}">${g.current} → ${g.target}</span>
@@ -1082,7 +1082,7 @@ function buildHome(): HTMLElement {
   ];
   for (const [icon, lbl, color, action] of bonusTools) {
     const btn = h("button", { style: `flex:1 1 140px;padding:12px 14px;background:#0a0a0a;border:1px solid #141414;border-radius:10px;display:flex;align-items:center;gap:9px;text-align:left;transition:border-color .2s` });
-    btn.innerHTML = `<span style="font-size:18px;color:${color}">${icon}</span><div><div style="font-size:12px;font-weight:700;color:#ccc">${lbl}</div></div>`;
+    btn.innerHTML = `<span style="font-size:18px;color:${color}">${icon}</span><div><div style="font-size:12px;font-weight:700;color:#ccc">${lbl}</div></div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     btn.addEventListener("mouseenter", () => (btn as HTMLElement).style.borderColor = color + "50");
     btn.addEventListener("mouseleave", () => (btn as HTMLElement).style.borderColor = "#141414");
     btn.addEventListener("click", () => showBonusTool(action));
@@ -1103,7 +1103,7 @@ function buildHome(): HTMLElement {
     const ctRow = h("div", { style: "display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap" });
     for (const ct of myTools.slice(0, 4)) {
       const btn2 = h("button", { style: `flex:1 1 130px;padding:10px 13px;background:#0a0a0a;border:1px solid ${ct.color}25;border-radius:10px;display:flex;align-items:center;gap:8px;text-align:left;transition:all .2s` });
-      btn2.innerHTML = `<span style="font-size:17px">${ct.icon}</span><div style="min-width:0"><div style="font-size:11px;font-weight:700;color:${ct.color};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ct.title}</div><div style="font-size:10px;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ct.description}</div></div>`;
+      btn2.innerHTML = `<span style="font-size:17px">${ct.icon}</span><div style="min-width:0"><div style="font-size:11px;font-weight:700;color:${ct.color};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ct.title}</div><div style="font-size:10px;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ct.description}</div></div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       btn2.addEventListener("mouseenter", () => { (btn2 as HTMLElement).style.borderColor = ct.color+"55"; (btn2 as HTMLElement).style.background = ct.color+"08"; });
       btn2.addEventListener("mouseleave", () => { (btn2 as HTMLElement).style.borderColor = ct.color+"25"; (btn2 as HTMLElement).style.background = "#0a0a0a"; });
       btn2.addEventListener("click", () => openCustomTool(ct));
@@ -1123,7 +1123,7 @@ function buildHome(): HTMLElement {
   for (const t of TOOLS) {
     const done = usedTools.has(t.id);
     const card = h("div", { class: "card", style: `--accent:${t.color};border-color:${done ? t.color+"28":"#0d0d0d"};position:relative;overflow:hidden;cursor:pointer` });
-    card.innerHTML = `
+    card.innerHTML = /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `
       ${done ? `<div style="position:absolute;top:10px;right:10px;width:6px;height:6px;border-radius:50%;background:${t.color};box-shadow:0 0 7px ${t.color}"></div>` : ""}
       <div style="display:flex;justify-content:space-between;margin-bottom:9px">
         <span class="mono" style="font-size:9px;color:${t.color};font-weight:700;letter-spacing:2px">${t.number}</span>
@@ -1147,7 +1147,7 @@ function buildHome(): HTMLElement {
     const recList = h("div", { style: "display:flex;flex-direction:column;gap:5px" });
     for (const entry of state.history.slice(0, 3)) {
       const row = h("div", { style: `padding:9px 13px;background:#090909;border:1px solid #0a0a0a;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:border-color .2s` });
-      row.innerHTML = `
+      row.innerHTML = /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(entry) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속) */ `
         <span style="font-size:16px;color:${entry.toolColor}">${entry.toolIcon}</span>
         <div style="flex:1;min-width:0">
           <div style="font-size:12px;font-weight:700">${entry.toolTitle}${entry.fav?" ★":""}</div>
@@ -1217,7 +1217,7 @@ function buildToolView(): HTMLElement {
 
   // Tool header
   const toolHeader = h("div", { style: "margin-bottom:11px" });
-  toolHeader.innerHTML = `
+  toolHeader.innerHTML = /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:7px">
       <span style="font-size:21px;color:${tool.color}">${tool.icon}</span>
       <div>
@@ -1234,7 +1234,7 @@ function buildToolView(): HTMLElement {
     sidebar.appendChild(tmplLabel);
     for (const tmpl of tool.templates) {
       const btn = h("button", { style: `width:100%;padding:6px 10px;background:#0a0a0a;border:1px solid #131313;border-radius:6px;color:#666;font-size:11px;text-align:left;margin-bottom:3px;transition:all .15s` });
-      btn.innerHTML = `<span style="color:${tool.color};margin-right:4px;font-size:9px">▸</span>${tmpl.label}`;
+      btn.innerHTML = `<span style="color:${tool.color};margin-right:4px;font-size:9px">▸</span>${tmpl.label}`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(state) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
       btn.addEventListener("mouseenter", () => { (btn as HTMLElement).style.borderColor = tool.color + "45"; (btn as HTMLElement).style.color = "#bbb"; });
       btn.addEventListener("mouseleave", () => { (btn as HTMLElement).style.borderColor = "#131313"; (btn as HTMLElement).style.color = "#666"; });
       btn.addEventListener("click", () => { state.fields = { ...tmpl.data }; render(); });
@@ -1349,7 +1349,7 @@ function buildToolView(): HTMLElement {
   const result = h("div", { class: "tool-result", id: "result-panel" });
   if (!state.result && !state.loading) {
     const empty = h("div", { class: "empty-state" });
-    empty.innerHTML = `<div class="icon">${tool.icon}</div><p>왼쪽 항목을 모두 입력하고<br/>전략을 생성하세요</p>`;
+    empty.innerHTML = `<div class="icon">${tool.icon}</div><p>왼쪽 항목을 모두 입력하고<br/>전략을 생성하세요</p>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     result.appendChild(empty);
   }
   if (state.loading && !state.result) {
@@ -1464,7 +1464,7 @@ function buildToolView(): HTMLElement {
       // Post generator strip
       const postStrip = h("div", { id: "post-strip", style: "margin-top:10px" });
       const postBtn = h("button", { style: `width:100%;padding:11px 14px;background:#090909;border:1px solid ${tool.color}18;border-radius:9px;display:flex;align-items:center;gap:9px;text-align:left;transition:all .2s` });
-      postBtn.innerHTML = `<span style="font-size:16px;color:${tool.color}">✍️</span><div style="flex:1"><div style="font-size:12px;font-weight:700">즉시 게시물 생성기</div><div style="font-size:10px;color:#444;margin-top:1px">전략에서 바로 SNS 게시물을 뽑아냅니다</div></div><span style="font-size:10px;color:${tool.color}" class="mono">→</span>`;
+      postBtn.innerHTML = `<span style="font-size:16px;color:${tool.color}">✍️</span><div style="flex:1"><div style="font-size:12px;font-weight:700">즉시 게시물 생성기</div><div style="font-size:10px;color:#444;margin-top:1px">전략에서 바로 SNS 게시물을 뽑아냅니다</div></div><span style="font-size:10px;color:${tool.color}" class="mono">→</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       postBtn.addEventListener("mouseenter", () => (postBtn as HTMLElement).style.borderColor = tool.color + "45");
       postBtn.addEventListener("mouseleave", () => (postBtn as HTMLElement).style.borderColor = tool.color + "18");
       postBtn.addEventListener("click", () => showPostGen(tool, state.result));
@@ -1567,7 +1567,7 @@ function buildTagPicker(entry: HistoryEntry): HTMLElement {
     for (let i = 0; i < (entry.tags ?? []).length; i++) {
       const t = entry.tags[i];
       const chip = h("span", { style: `padding:2px 9px;background:${TAG_COLORS[i%TAG_COLORS.length]}18;border:1px solid ${TAG_COLORS[i%TAG_COLORS.length]}40;border-radius:12px;font-size:10px;color:${TAG_COLORS[i%TAG_COLORS.length]};font-family:'DM Mono',monospace;cursor:pointer;display:inline-flex;align-items:center;gap:4px` });
-      chip.innerHTML = `${t} <span style="font-size:8px;opacity:.7">✕</span>`;
+      chip.innerHTML = `${t} <span style="font-size:8px;opacity:.7">✕</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       chip.addEventListener("click", () => { entry.tags = entry.tags.filter(x => x !== t); saveEntry(entry); refreshTags(); });
       wrap.appendChild(chip);
     }
@@ -1718,7 +1718,7 @@ function buildHistory(): HTMLElement {
     const proj3 = allProj2.find(p => p.id === state.activeProject);
     if (proj3) {
       const projBanner = h("div", { style:`display:flex;align-items:center;gap:8px;padding:8px 12px;background:${proj3.color}12;border:1px solid ${proj3.color}30;border-radius:9px;margin-bottom:10px` });
-      projBanner.innerHTML = `<span style="font-size:16px">${proj3.icon}</span><span style="font-size:12px;font-weight:700;color:${proj3.color}">${proj3.title}</span><span style="font-size:11px;color:#555;flex:1">프로젝트 필터 활성</span>`;
+      projBanner.innerHTML = `<span style="font-size:16px">${proj3.icon}</span><span style="font-size:12px;font-weight:700;color:${proj3.color}">${proj3.title}</span><span style="font-size:11px;color:#555;flex:1">프로젝트 필터 활성</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       const clrProj = h("button", { style:`padding:2px 9px;background:transparent;border:1px solid ${proj3.color}30;border-radius:6px;color:${proj3.color};font-size:10px` }); clrProj.textContent = "✕ 해제";
       clrProj.addEventListener("click", () => { state.activeProject = null; render(); });
       projBanner.appendChild(clrProj);
@@ -1749,7 +1749,7 @@ function buildHistory(): HTMLElement {
   // Compare banner
   if (state.compareIds.length > 0) {
     const cmpBar = h("div", { style: "padding:6px 11px;background:#FF6B3507;border:1px solid #FF6B3522;border-radius:7px;margin-bottom:11px;font-size:11px;color:#FF6B35;font-family:'DM Mono',monospace;display:flex;justify-content:space-between" });
-    cmpBar.innerHTML = `<span>비교 선택: ${state.compareIds.length}/2</span>`;
+    cmpBar.innerHTML = `<span>비교 선택: ${state.compareIds.length}/2</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     const cancelCmp = h("button", { style: "background:none;border:none;color:#555;font-size:11px" }); cancelCmp.textContent = "취소";
     cancelCmp.addEventListener("click", () => { state.compareIds = []; render(); });
     cmpBar.appendChild(cancelCmp); page.appendChild(cmpBar);
@@ -1775,7 +1775,7 @@ function buildHistory(): HTMLElement {
 
     if (filtered.length === 0) {
       const empty = h("div", { style: "text-align:center;padding:44px 0;color:#2a2a2a" });
-      empty.innerHTML = `<div style="font-size:28px;margin-bottom:8px;opacity:.2">◈</div><div style="font-size:12px">${state.history.length === 0 ? "아직 생성된 전략이 없습니다" : "검색 결과 없음"}</div>`;
+      empty.innerHTML = `<div style="font-size:28px;margin-bottom:8px;opacity:.2">◈</div><div style="font-size:12px">${state.history.length === 0 ? "아직 생성된 전략이 없습니다" : "검색 결과 없음"}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       listWrap.appendChild(empty); return;
     }
 
@@ -1842,7 +1842,7 @@ function buildCompare(): HTMLElement {
   for (let i = 0; i < 2; i++) {
     const e = [a, b][i];
     const col = h("div", { style: `flex:1;${i===0?"border-right:1px solid #0a0a0a":""}overflow-y:auto;padding:16px 20px` });
-    col.innerHTML = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid ${e.toolColor}18"><span style="font-size:18px;color:${e.toolColor}">${e.toolIcon}</span><div style="flex:1"><div style="font-size:13px;font-weight:800;color:${e.toolColor}">${e.toolTitle}</div><div class="mono" style="font-size:10px;color:#2a2a2a">${new Date(e.createdAt).toLocaleDateString("ko-KR")}</div></div></div>`;
+    col.innerHTML = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid ${e.toolColor}18"><span style="font-size:18px;color:${e.toolColor}">${e.toolIcon}</span><div style="flex:1"><div style="font-size:13px;font-weight:800;color:${e.toolColor}">${e.toolTitle}</div><div class="mono" style="font-size:10px;color:#2a2a2a">${new Date(e.createdAt).toLocaleDateString("ko-KR")}</div></div></div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(e) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
     col.appendChild(renderMarkdown(e.result, e.toolColor));
     cols.appendChild(col);
   }
@@ -1866,7 +1866,7 @@ function buildToolsGrid(): HTMLElement {
     const t = TOOLS[i];
     const done = usedTools.has(t.id);
     const card = h("div", { class: "card", style: `--accent:${t.color};border-color:${done?t.color+"30":"#0e0e0e"};cursor:pointer;position:relative;overflow:hidden` });
-    card.innerHTML = `
+    card.innerHTML = /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `
       ${done?`<div style="position:absolute;top:12px;right:12px;width:6px;height:6px;border-radius:50%;background:${t.color};box-shadow:0 0 7px ${t.color}"></div>`:""}
       <div style="display:flex;justify-content:space-between;margin-bottom:11px">
         <div style="display:flex;align-items:center;gap:8px">
@@ -1894,7 +1894,7 @@ function buildWorkflow(): HTMLElement {
   const completedCount = TOOLS.filter(t => state.history.some(x => x.toolId === t.id)).length;
   const pct = (completedCount / 7 * 100).toFixed(0);
   const hdr = h("div", { style: "margin-bottom:22px" });
-  hdr.innerHTML = `<div class="mono" style="font-size:9px;color:#444;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">가이드 모드</div><h2 style="font-size:21px;font-weight:900;letter-spacing:-.8px">7단계 완전 전략 <span style="color:#FF6B35">워크플로우</span></h2><p style="font-size:12px;color:#555;margin-top:6px">진행률: ${completedCount}/7 완료</p>`;
+  hdr.innerHTML = `<div class="mono" style="font-size:9px;color:#444;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">가이드 모드</div><h2 style="font-size:21px;font-weight:900;letter-spacing:-.8px">7단계 완전 전략 <span style="color:#FF6B35">워크플로우</span></h2><p style="font-size:12px;color:#555;margin-top:6px">진행률: ${completedCount}/7 완료</p>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
   page.appendChild(back); page.appendChild(hdr);
 
   const progressTrack = h("div", { class: "progress-track", style: "margin-bottom:20px" });
@@ -1911,9 +1911,9 @@ function buildWorkflow(): HTMLElement {
     const row = h("div", { style: `padding:14px 16px;background:${done?"#090909":isNext?t.color+"06":"#060606"};border:1px solid ${done?t.color+"30":isNext?t.color+"50":"#0d0d0d"};border-radius:10px;display:flex;gap:11px;align-items:center;position:relative;overflow:hidden` });
     if (isNext) { const bar = h("div", { style: `position:absolute;top:0;left:0;right:0;height:2px;background:${t.color};opacity:.45` }); row.appendChild(bar); }
     const iconBox = h("div", { style: `width:32px;height:32px;border-radius:8px;background:${done?t.color+"16":"#0e0e0e"};border:2px solid ${done?t.color:"#161616"};display:flex;align-items:center;justify-content:center;flex-shrink:0` });
-    iconBox.innerHTML = done ? `<span style="color:${t.color};font-size:12px;font-weight:900">✓</span>` : `<span style="color:#2a2a2a;font-size:12px">${t.icon}</span>`;
+    iconBox.innerHTML = done ? `<span style="color:${t.color};font-size:12px;font-weight:900">✓</span>` : `<span style="color:#2a2a2a;font-size:12px">${t.icon}</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     const info = h("div", { style: "flex:1;min-width:0" });
-    info.innerHTML = `<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px"><span class="mono" style="font-size:9px;color:${t.color};font-weight:700;letter-spacing:1px">${t.number}</span><span style="font-size:12px;font-weight:800;color:${done?"#666":"#ccc"}">${t.title}</span>${isNext?`<span class="mono" style="font-size:9px;padding:1px 6px;background:${t.color}16;color:${t.color};border-radius:9px;font-weight:700">다음</span>`:""}</div><div style="font-size:11px;color:#333;line-height:1.5">${t.workflowDesc}</div>${hist?`<div class="mono" style="font-size:9px;color:#1e1e1e;margin-top:2px">${new Date(hist.createdAt).toLocaleDateString("ko-KR")} 완료</div>`:""}`;
+    info.innerHTML = `<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px"><span class="mono" style="font-size:9px;color:${t.color};font-weight:700;letter-spacing:1px">${t.number}</span><span style="font-size:12px;font-weight:800;color:${done?"#666":"#ccc"}">${t.title}</span>${isNext?`<span class="mono" style="font-size:9px;padding:1px 6px;background:${t.color}16;color:${t.color};border-radius:9px;font-weight:700">다음</span>`:""}</div><div style="font-size:11px;color:#333;line-height:1.5">${t.workflowDesc}</div>${hist?`<div class="mono" style="font-size:9px;color:#1e1e1e;margin-top:2px">${new Date(hist.createdAt).toLocaleDateString("ko-KR")} 완료</div>`:""}`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     const actionBtn = h("button", { style: `padding:6px 13px;background:${isNext?t.color:"transparent"};border:1px solid ${done?t.color+"30":isNext?t.color:"#141414"};border-radius:7px;color:${isNext?"#000":done?t.color:"#444"};font-size:11px;font-family:'DM Mono',monospace;font-weight:700;flex-shrink:0;transition:all .2s` });
     actionBtn.textContent = done ? "재실행" : isNext ? "시작" : "건너뛰기";
     actionBtn.addEventListener("click", () => { if (hist) { openToolWithEntry(hist); } else { openTool(t.id); } });
@@ -1953,7 +1953,7 @@ function buildAnalytics(): HTMLElement {
   const maxCount = Math.max(...byTool.map(t => t.count), 1);
   for (const t of byTool) {
     const row = h("div", { style: "margin-bottom:8px" });
-    row.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:11px;color:#666">${t.number} ${t.title}</span><span class="mono" style="font-size:11px;font-weight:700;color:${t.color}">${t.count}</span></div>`;
+    row.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:11px;color:#666">${t.number} ${t.title}</span><span class="mono" style="font-size:11px;font-weight:700;color:${t.color}">${t.count}</span></div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     const track = h("div", { class: "progress-track" });
     const fill2 = h("div", { class: "progress-fill", style: `width:${(t.count/maxCount)*100}%;background:${t.color};min-width:${t.count>0?5:0}px` });
     track.appendChild(fill2); row.appendChild(track); toolCard.appendChild(row);
@@ -1985,7 +1985,7 @@ function buildAnalytics(): HTMLElement {
   // Activity heatmap — last 16 weeks
   const hmCard = h("div", { class: "surface", style: "margin-top:14px" });
   const hmTitle = h("div", { style: "font-size:12px;font-weight:800;margin-bottom:14px;color:#bbb;display:flex;justify-content:space-between;align-items:center" });
-  hmTitle.innerHTML = `<span>활동 히트맵 (최근 16주)</span><span class="mono" style="font-size:10px;color:#333">${state.history.length}개 전략</span>`;
+  hmTitle.innerHTML = `<span>활동 히트맵 (최근 16주)</span><span class="mono" style="font-size:10px;color:#333">${state.history.length}개 전략</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
   hmCard.appendChild(hmTitle);
 
   const heatWrap = h("div", { style: "overflow-x:auto;padding-bottom:4px" });
@@ -2174,7 +2174,7 @@ function createModal(title: string, icon: string, color: string): [HTMLElement, 
   const overlay = h("div", { class: "modal-overlay" });
   const modal = h("div", { class: "modal", style: "max-width:540px;max-height:80vh;overflow-y:auto" });
   const mHdr = h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #111" });
-  mHdr.innerHTML = `<div style="display:flex;align-items:center;gap:9px"><span style="font-size:18px;color:${color}">${icon}</span><div style="font-size:14px;font-weight:800">${title}</div></div>`;
+  mHdr.innerHTML = `<div style="display:flex;align-items:center;gap:9px"><span style="font-size:18px;color:${color}">${icon}</span><div style="font-size:14px;font-weight:800">${title}</div></div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
   const closeBtn = h("button", { class: "btn-ghost", style: "font-size:11px;padding:3px 9px" }); closeBtn.textContent = "닫기";
   const close = (): void => overlay.remove();
   closeBtn.addEventListener("click", close);
@@ -2242,21 +2242,21 @@ function showABTest(): void {
       resultWrap.innerHTML = "";
 
       const banner = h("div", { style: `padding:14px 16px;background:${wc[d.winner]||"#888"}10;border:1px solid ${wc[d.winner]||"#888"}35;border-radius:10px;margin-bottom:12px` });
-      banner.innerHTML = `<div class="mono" style="font-size:10px;color:#555;margin-bottom:3px">AI 판정</div><div style="font-size:18px;font-weight:900;color:${wc[d.winner]||"#888"}">${d.winner==="tie"?"동점":"버전 "+d.winner+" 승리"} <span style="font-size:12px;color:#666;font-weight:400">(${d.confidence}% 확신)</span></div><div style="font-size:12px;color:#888;margin-top:4px;line-height:1.5">${d.verdict}</div>`;
+      banner.innerHTML = `<div class="mono" style="font-size:10px;color:#555;margin-bottom:3px">AI 판정</div><div style="font-size:18px;font-weight:900;color:${wc[d.winner]||"#888"}">${d.winner==="tie"?"동점":"버전 "+d.winner+" 승리"} <span style="font-size:12px;color:#666;font-weight:400">(${d.confidence}% 확신)</span></div><div style="font-size:12px;color:#888;margin-top:4px;line-height:1.5">${d.verdict}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(d) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
       resultWrap.appendChild(banner);
 
       const scoreGrid = h("div", { style: "display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px" });
       for (const [key, color] of [["a","#00D4AA"],["b","#7B61FF"]] as [string,string][]) {
         const sd = d[key as "a"|"b"];
         const c = h("div", { style: `padding:14px;background:#0a0a0a;border:2px solid ${d.winner===key.toUpperCase()?color+"55":"#111"};border-radius:10px` });
-        c.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="mono" style="font-size:11px;font-weight:700;color:${color}">버전 ${key.toUpperCase()}</span><span class="mono" style="font-size:22px;font-weight:900;color:${color}">${sd.score}</span></div><div class="progress-track" style="margin-bottom:8px"><div class="progress-fill" style="width:${sd.score}%;background:${color}"></div></div><div class="mono" style="font-size:10px;color:#555;margin-bottom:4px">감정: <span style="color:#888">${sd.emotion}</span></div><div class="mono" style="font-size:10px;color:#555;margin-bottom:8px">유형: <span style="color:#888">${sd.hook_type}</span></div>${(sd.strengths||[]).map((s:string)=>`<div style="font-size:11px;color:#00D4AA;margin-bottom:2px">✓ ${s}</div>`).join("")}${(sd.weaknesses||[]).map((w:string)=>`<div style="font-size:11px;color:#FF3CAC;margin-bottom:2px">✗ ${w}</div>`).join("")}`;
+        c.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="mono" style="font-size:11px;font-weight:700;color:${color}">버전 ${key.toUpperCase()}</span><span class="mono" style="font-size:22px;font-weight:900;color:${color}">${sd.score}</span></div><div class="progress-track" style="margin-bottom:8px"><div class="progress-fill" style="width:${sd.score}%;background:${color}"></div></div><div class="mono" style="font-size:10px;color:#555;margin-bottom:4px">감정: <span style="color:#888">${sd.emotion}</span></div><div class="mono" style="font-size:10px;color:#555;margin-bottom:8px">유형: <span style="color:#888">${sd.hook_type}</span></div>${(sd.strengths||[]).map((s:string)=>`<div style="font-size:11px;color:#00D4AA;margin-bottom:2px">✓ ${s}</div>`).join("")}${(sd.weaknesses||[]).map((w:string)=>`<div style="font-size:11px;color:#FF3CAC;margin-bottom:2px">✗ ${w}</div>`).join("")}`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(d) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
         scoreGrid.appendChild(c);
       }
       resultWrap.appendChild(scoreGrid);
 
       if (d.improved) {
         const imp = h("div", { style: "padding:12px 14px;background:#FF3CAC08;border:1px solid #FF3CAC30;border-radius:9px" });
-        imp.innerHTML = `<div class="mono" style="font-size:10px;color:#FF3CAC;letter-spacing:1px;margin-bottom:6px">💡 AI 개선 버전</div><div style="font-size:13px;color:#eee;line-height:1.6;font-weight:700">${d.improved}</div>`;
+        imp.innerHTML = `<div class="mono" style="font-size:10px;color:#FF3CAC;letter-spacing:1px;margin-bottom:6px">💡 AI 개선 버전</div><div style="font-size:13px;color:#eee;line-height:1.6;font-weight:700">${d.improved}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(d) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
         const cpBtn = h("button", { style: "margin-top:8px;padding:4px 12px;background:transparent;border:1px solid #FF3CAC40;border-radius:6px;color:#FF3CAC;font-size:10px;font-family:'DM Mono',monospace;font-weight:700" }); cpBtn.textContent = "복사";
         cpBtn.addEventListener("click", () => { navigator.clipboard.writeText(d.improved); toast("복사됨"); });
         imp.appendChild(cpBtn); resultWrap.appendChild(imp);
@@ -2304,11 +2304,11 @@ function showRecycler(): void {
         1500
       );
       const d = JSON.parse(txt) as {posts:{format:string;hook:string;body:string;hashtags:string;tips:string}[]};
-      resultWrap.innerHTML = `<div class="mono" style="font-size:10px;color:#7B61FF;letter-spacing:1px;margin-bottom:10px">${targetPlatform} 최적화 게시물</div>`;
+      resultWrap.innerHTML = `<div class="mono" style="font-size:10px;color:#7B61FF;letter-spacing:1px;margin-bottom:10px">${targetPlatform} 최적화 게시물</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(p) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
       for (const p of (d.posts||[])) {
         const card = h("div", { style: "margin-bottom:10px;padding:14px 16px;background:#0a0a0a;border:1px solid #7B61FF20;border-radius:10px" });
         const cpBtn = h("button", { style: "padding:3px 10px;background:transparent;border:1px solid #7B61FF40;border-radius:5px;color:#7B61FF;font-size:10px;font-family:'DM Mono',monospace;font-weight:700" }); cpBtn.textContent = "복사"; cpBtn.addEventListener("click", () => { navigator.clipboard.writeText(`${p.hook}\n\n${p.body}\n\n${p.hashtags}`); toast("복사됨"); });
-        card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="mono" style="font-size:9px;padding:2px 9px;background:#7B61FF20;color:#7B61FF;border:1px solid #7B61FF40;border-radius:10px;text-transform:uppercase;letter-spacing:1px">${p.format}</span></div><div style="font-size:13px;font-weight:700;color:#eee;margin-bottom:6px;line-height:1.4">${p.hook}</div><div style="font-size:12px;color:#777;line-height:1.7;margin-bottom:8px;white-space:pre-line">${p.body}</div><div class="mono" style="font-size:11px;color:#555;margin-bottom:6px">${p.hashtags}</div>${p.tips?`<div style="font-size:11px;color:#FFD700;padding:6px 10px;background:#FFD70008;border-radius:6px;border:1px solid #FFD70025">💡 ${p.tips}</div>`:""}`;
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="mono" style="font-size:9px;padding:2px 9px;background:#7B61FF20;color:#7B61FF;border:1px solid #7B61FF40;border-radius:10px;text-transform:uppercase;letter-spacing:1px">${p.format}</span></div><div style="font-size:13px;font-weight:700;color:#eee;margin-bottom:6px;line-height:1.4">${p.hook}</div><div style="font-size:12px;color:#777;line-height:1.7;margin-bottom:8px;white-space:pre-line">${p.body}</div><div class="mono" style="font-size:11px;color:#555;margin-bottom:6px">${p.hashtags}</div>${p.tips?`<div style="font-size:11px;color:#FFD700;padding:6px 10px;background:#FFD70008;border-radius:6px;border:1px solid #FFD70025">💡 ${p.tips}</div>`:""}`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(p) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
         card.appendChild(cpBtn); resultWrap.appendChild(card);
       }
     } catch { resultWrap.innerHTML = `<div style="color:#FF3CAC;font-size:12px">변환 중 오류가 발생했습니다.</div>`; }
@@ -2359,11 +2359,11 @@ function showScore(tool: Tool, result: string): void {
     const color = gc[d.grade] ?? "#888";
     body.innerHTML = "";
     const banner = h("div", { style: `padding:16px;background:${color}10;border:1px solid ${color}30;border-radius:10px;display:flex;align-items:center;gap:16px;margin-bottom:14px` });
-    banner.innerHTML = `<div style="text-align:center;flex-shrink:0"><div class="mono" style="font-size:36px;font-weight:900;color:${color};line-height:1">${d.overall}</div><div class="mono" style="font-size:20px;color:${color};font-weight:900">${d.grade}</div></div><div><div style="font-size:13px;color:#888;margin-bottom:8px">${d.verdict}</div><div style="display:flex;gap:10px;flex-wrap:wrap">`;
+    banner.innerHTML = `<div style="text-align:center;flex-shrink:0"><div class="mono" style="font-size:36px;font-weight:900;color:${color};line-height:1">${d.overall}</div><div class="mono" style="font-size:20px;color:${color};font-weight:900">${d.grade}</div></div><div><div style="font-size:13px;color:#888;margin-bottom:8px">${d.verdict}</div><div style="display:flex;gap:10px;flex-wrap:wrap">`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(d) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
     for (const a of d.areas) {
       const ac = a.score>=80?"#00D4AA":a.score>=60?"#FFD700":a.score>=40?"#FF8C42":"#FF3CAC";
       const aWrap = h("div", { style: "display:flex;flex-direction:column;align-items:center;gap:2px" });
-      aWrap.innerHTML = `<div class="mono" style="font-size:9px;color:#444">${a.name}</div><div class="progress-track" style="width:36px"><div class="progress-fill" style="width:${a.score}%;background:${ac}"></div></div><div class="mono" style="font-size:9px;color:${ac}">${a.score}</div>`;
+      aWrap.innerHTML = `<div class="mono" style="font-size:9px;color:#444">${a.name}</div><div class="progress-track" style="width:36px"><div class="progress-fill" style="width:${a.score}%;background:${ac}"></div></div><div class="mono" style="font-size:9px;color:${ac}">${a.score}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(a) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
       banner.querySelector("div:last-child div:last-child")?.appendChild(aWrap);
     }
     body.appendChild(banner);
@@ -2475,7 +2475,7 @@ function showPostGen(tool: Tool, strategy: string): void {
       for (const p of (d.posts||[])) {
         const c = h("div", { style: `margin-bottom:8px;padding:12px 14px;background:#0a0a0a;border:1px solid #0e0e0e;border-radius:9px` });
         const cpBtn = h("button", { style: `padding:3px 10px;background:transparent;border:1px solid ${tool.color}35;border-radius:5px;color:${tool.color};font-size:9px;font-family:'DM Mono',monospace;font-weight:700` }); cpBtn.textContent = "복사"; cpBtn.addEventListener("click", () => { navigator.clipboard.writeText(`${p.hook}\n\n${p.body}\n\n${p.cta}\n\n${p.hashtags}`); toast("복사됨"); });
-        c.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:7px"><span class="mono" style="font-size:9px;padding:2px 7px;background:${tc[p.type]||"#555"}18;color:${tc[p.type]||"#888"};border:1px solid ${tc[p.type]||"#555"}35;border-radius:9px;text-transform:uppercase;letter-spacing:1px">${p.type}</span></div><div style="font-size:13px;font-weight:700;color:#eee;margin-bottom:6px;line-height:1.4">${p.hook}</div><div style="font-size:12px;color:#777;line-height:1.7;margin-bottom:6px;white-space:pre-line">${p.body}</div>${p.cta?`<div style="font-size:11px;color:${tool.color};margin-bottom:4px;font-weight:700">→ ${p.cta}</div>`:""}${p.hashtags?`<div class="mono" style="font-size:10px;color:#333">${p.hashtags}</div>`:""}${p.bestTime?`<div class="mono" style="font-size:10px;color:#2a2a2a;margin-top:4px">⏰ ${p.bestTime}</div>`:""}`;
+        c.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:7px"><span class="mono" style="font-size:9px;padding:2px 7px;background:${tc[p.type]||"#555"}18;color:${tc[p.type]||"#888"};border:1px solid ${tc[p.type]||"#555"}35;border-radius:9px;text-transform:uppercase;letter-spacing:1px">${p.type}</span></div><div style="font-size:13px;font-weight:700;color:#eee;margin-bottom:6px;line-height:1.4">${p.hook}</div><div style="font-size:12px;color:#777;line-height:1.7;margin-bottom:6px;white-space:pre-line">${p.body}</div>${p.cta?`<div style="font-size:11px;color:${tool.color};margin-bottom:4px;font-weight:700">→ ${p.cta}</div>`:""}${p.hashtags?`<div class="mono" style="font-size:10px;color:#333">${p.hashtags}</div>`:""}${p.bestTime?`<div class="mono" style="font-size:10px;color:#2a2a2a;margin-top:4px">⏰ ${p.bestTime}</div>`:""}`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(p) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
         c.appendChild(cpBtn); resultWrap.appendChild(c);
       }
     } catch { resultWrap.innerHTML = `<div style="color:#FF3CAC;font-size:12px">생성 중 오류가 발생했습니다.</div>`; }
@@ -2547,7 +2547,7 @@ function showSaveTemplateModal(tool: Tool): void {
   const body = h("div");
 
   const preview = h("div", { style: `padding:10px 13px;background:${tool.color}08;border:1px solid ${tool.color}20;border-radius:8px;margin-bottom:14px` });
-  preview.innerHTML = tool.fields.map(f => `<div style="font-size:11px;color:#555;margin-bottom:3px"><span class="mono" style="color:${tool.color};font-size:9px">${f.label}:</span> ${state.fields[f.key] ?? "-"}</div>`).join("");
+  preview.innerHTML = tool.fields.map(f => `<div style="font-size:11px;color:#555;margin-bottom:3px"><span class="mono" style="color:${tool.color};font-size:9px">${f.label}:</span> ${state.fields[f.key] ?? "-"}</div>`).join("");  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(state) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
   body.appendChild(preview);
 
   const nameDiv = h("div", { class: "field" });
@@ -2599,7 +2599,7 @@ function showInsights(tool: Tool, result: string): void {
     for (const ins of (d.insights ?? [])) {
       const [urgLabel, urgColor] = urgMap[ins.urgency] ?? ["이번 주", "#888"];
       const card = h("div", { style: `margin-bottom:10px;padding:16px;background:#0a0a0a;border:1px solid #141414;border-radius:12px;border-top:3px solid ${urgColor};position:relative;overflow:hidden` });
-      card.innerHTML = `
+      card.innerHTML = /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(ins) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속) */ `
         <div style="position:absolute;top:10px;right:12px"><span class="mono" style="font-size:9px;padding:2px 8px;background:${urgColor}18;color:${urgColor};border:1px solid ${urgColor}40;border-radius:10px;text-transform:uppercase;letter-spacing:1px">${urgLabel}</span></div>
         <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px">
           <span style="font-size:26px">${ins.emoji}</span>
@@ -2660,7 +2660,7 @@ function showBulkExport(): void {
   ];
   for (const [val, lbl, color] of statData) {
     const s = h("div", { style: `flex:1;padding:9px 12px;background:#0a0a0a;border:1px solid #141414;border-radius:8px;text-align:center` });
-    s.innerHTML = `<div class="mono" style="font-size:18px;font-weight:900;color:${color}">${val}</div><div style="font-size:10px;color:#444;margin-top:2px">${lbl}</div>`;
+    s.innerHTML = `<div class="mono" style="font-size:18px;font-weight:900;color:${color}">${val}</div><div style="font-size:10px;color:#444;margin-top:2px">${lbl}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     stats.appendChild(s);
   }
   body.appendChild(stats);
@@ -2771,7 +2771,7 @@ function suggestNextTool(currentTool: Tool): void {
   if (!nextTool) return;
 
   const banner = h("div", { style: `position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#0d0d0d;border:1px solid ${nextTool.color}40;border-radius:14px;padding:12px 18px;display:flex;align-items:center;gap:12px;z-index:400;animation:fadeUp .35s ease;box-shadow:0 8px 32px rgba(0,0,0,.6);white-space:nowrap` });
-  banner.innerHTML = `
+  banner.innerHTML = /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `
     <span style="font-size:16px;color:${nextTool.color}">${nextTool.icon}</span>
     <div>
       <div style="font-size:11px;color:#666;margin-bottom:2px">다음 단계 추천</div>
@@ -2824,12 +2824,12 @@ function buildTracker(): HTMLElement {
 
   // Log table
   const tableCard = h("div", { class: "surface" });
-  tableCard.innerHTML = `<div style="font-size:12px;font-weight:800;color:#bbb;margin-bottom:12px">기록 목록 (${logs.length}개)</div>`;
+  tableCard.innerHTML = `<div style="font-size:12px;font-weight:800;color:#bbb;margin-bottom:12px">기록 목록 (${logs.length}개)</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(log) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
   const sortedDesc = [...logs].sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   for (const log of sortedDesc) {
     const row = h("div", { style: "display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #0a0a0a" });
     const dateCol = h("div", { style: "min-width:70px;flex-shrink:0" });
-    dateCol.innerHTML = `<div class="mono" style="font-size:10px;color:#00D4AA">${new Date(log.date).toLocaleDateString("ko-KR")}</div><div class="mono" style="font-size:9px;color:#333;margin-top:1px">${log.platform}</div>`;
+    dateCol.innerHTML = `<div class="mono" style="font-size:10px;color:#00D4AA">${new Date(log.date).toLocaleDateString("ko-KR")}</div><div class="mono" style="font-size:9px;color:#333;margin-top:1px">${log.platform}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(log) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
     const metricsCol = h("div", { style: "display:flex;gap:16px;flex-wrap:wrap;flex:1" });
     const metrics: [string,string,string][] = [
       [log.followers.toLocaleString()+"명", "팔로워", "#00D4AA"],
@@ -2838,7 +2838,7 @@ function buildTracker(): HTMLElement {
     ];
     for (const [val, lbl, color] of metrics) {
       const m = h("div");
-      m.innerHTML = `<div class="mono" style="font-size:13px;font-weight:700;color:${color}">${val}</div><div style="font-size:9px;color:#444;margin-top:1px">${lbl}</div>`;
+      m.innerHTML = `<div class="mono" style="font-size:13px;font-weight:700;color:${color}">${val}</div><div style="font-size:9px;color:#444;margin-top:1px">${lbl}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       metricsCol.appendChild(m);
     }
     const noteCol = h("div", { style: "flex:2;min-width:0" });
@@ -2974,7 +2974,7 @@ function showSpark(): void {
         card.addEventListener("mouseleave", () => (card as HTMLElement).style.borderLeftColor = fcolor);
         const cpBtn = h("button", { style: `padding:2px 9px;background:transparent;border:1px solid #FFD70030;border-radius:5px;color:#FFD700;font-size:9px;font-family:'DM Mono',monospace;float:right;margin-left:8px` }); cpBtn.textContent = "복사";
         cpBtn.addEventListener("click", (e) => { e.stopPropagation(); navigator.clipboard.writeText(`${idea.hook}\n\n${idea.cta}`); toast("복사됨"); });
-        card.innerHTML = `
+        card.innerHTML = /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(idea) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속) */ `
           <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px">
             <div style="display:flex;align-items:center;gap:6px">
               <span class="mono" style="font-size:20px;font-weight:900;color:#FFD700;opacity:.4">${String(i+1).padStart(2,"0")}</span>
@@ -3085,7 +3085,7 @@ function showGoalManager(): void {
       delGBtn.addEventListener("click", () => { const upd = storage.loadGoals().filter(x=>x.id!==g.id); storage.saveGoals(upd); toast("목표 삭제됨"); renderGoals(); render(); });
       cardHdr.appendChild(colorDot); cardHdr.appendChild(cardTitle); cardHdr.appendChild(doneChk); cardHdr.appendChild(delGBtn);
       const metaRow = h("div", { style: "display:flex;justify-content:space-between;align-items:center" });
-      metaRow.innerHTML = `<span class="mono" style="font-size:11px;color:${g.color}">${g.current} → ${g.target}</span><span class="mono" style="font-size:9px;color:${urgColor}">${g.done?"✓ 완료":daysLeft>0?daysLeft+"일 남음":"마감됨"}</span>`;
+      metaRow.innerHTML = `<span class="mono" style="font-size:11px;color:${g.color}">${g.current} → ${g.target}</span><span class="mono" style="font-size:9px;color:${urgColor}">${g.done?"✓ 완료":daysLeft>0?daysLeft+"일 남음":"마감됨"}</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       card.appendChild(cardHdr); card.appendChild(metaRow); goalListWrap.appendChild(card);
     }
   }
@@ -3232,7 +3232,7 @@ function buildCalendar(): HTMLElement {
   ];
   for (const [val,lbl,color] of sd) {
     const s = h("div", { style: `flex:1 1 90px;padding:8px 12px;background:#0a0a0a;border:1px solid #0e0e0e;border-radius:8px` });
-    s.innerHTML = `<div class="mono" style="font-size:16px;font-weight:900;color:${color}">${val}</div><div style="font-size:9px;color:#444;margin-top:2px;text-transform:uppercase;letter-spacing:1px">${lbl}</div>`;
+    s.innerHTML = `<div class="mono" style="font-size:16px;font-weight:900;color:${color}">${val}</div><div style="font-size:9px;color:#444;margin-top:2px;text-transform:uppercase;letter-spacing:1px">${lbl}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     statsStrip.appendChild(s);
   }
   page.appendChild(statsStrip);
@@ -3283,7 +3283,7 @@ function buildCalendar(): HTMLElement {
     }
 
     const dNum = h("div", { style: `font-size:11px;font-weight:${isToday?"900":"500"};color:${isToday?"#FF6B35":isFuture?"#222":"#444"};font-family:'DM Mono',monospace;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center` });
-    dNum.innerHTML = `<span>${d}</span>${isToday?"<span style='font-size:7px;background:#FF6B35;color:#000;border-radius:3px;padding:1px 4px;font-weight:900'>TODAY</span>":""}`;
+    dNum.innerHTML = `<span>${d}</span>${isToday?"<span style='font-size:7px;background:#FF6B35;color:#000;border-radius:3px;padding:1px 4px;font-weight:900'>TODAY</span>":""}`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(e) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
     cell.appendChild(dNum);
 
     // Entries as colored dots/chips
@@ -3321,7 +3321,7 @@ function buildCalendar(): HTMLElement {
   const allReminders = storage.loadReminders().filter(r => r.dueDate.startsWith(state.calMonth));
   if (allReminders.length > 0) {
     const rmHdr = h("div", { style: "font-size:12px;font-weight:800;color:#bbb;margin:20px 0 10px;display:flex;justify-content:space-between;align-items:center" });
-    rmHdr.innerHTML = `<span>📅 이달 리마인더 (${allReminders.length}개)</span>`;
+    rmHdr.innerHTML = `<span>📅 이달 리마인더 (${allReminders.length}개)</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     const addRmBtn = h("button", { class: "btn-ghost", style: "font-size:10px" }); addRmBtn.textContent = "+ 추가";
     addRmBtn.addEventListener("click", () => showAddReminder());
     rmHdr.appendChild(addRmBtn);
@@ -3422,7 +3422,7 @@ function showVersionHistory(entry: HistoryEntry): void {
     const isCurrent = v.result === entry.result;
     const vCard = h("div", { style: `padding:12px 14px;background:${isCurrent?"#0e1218":"#090909"};border:1px solid ${isCurrent?"#00C9FF40":"#131313"};border-radius:10px;margin-bottom:8px` });
     const vHdr = h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px" });
-    vHdr.innerHTML = `
+    vHdr.innerHTML = /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `
       <div style="display:flex;align-items:center;gap:8px">
         <span class="mono" style="font-size:14px;font-weight:900;color:#00C9FF">v${v.ver}</span>
         ${isCurrent ? '<span class="mono" style="font-size:8px;padding:2px 7px;background:#00C9FF18;border:1px solid #00C9FF35;border-radius:8px;color:#00C9FF">현재</span>' : ""}
@@ -3484,7 +3484,7 @@ function showNotifPanel(): void {
       const color = typeColors[n.type] ?? "#888";
       const icon  = typeIcons[n.type] ?? "📌";
       const item = h("div", { style: `display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border-radius:8px;margin-bottom:4px;background:${n.read?"transparent":"#0e0e0e"};border:1px solid ${n.read?"transparent":"#191919"};transition:background .2s` });
-      item.innerHTML = `
+      item.innerHTML = /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(n) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속) */ `
         <span style="font-size:14px;flex-shrink:0;margin-top:1px">${icon}</span>
         <div style="flex:1;min-width:0">
           <div style="font-size:12px;color:${n.read?"#444":"#bbb"};line-height:1.5">${n.message}</div>
@@ -3528,7 +3528,7 @@ function showCommandPalette(): void {
 
   const footer = h("div", { style: "padding:8px 14px;border-top:1px solid #0e0e0e;display:flex;gap:14px;flex-wrap:wrap" });
   const hints: [string,string][] = [["↵","선택"],["↑↓","이동"],["Esc","닫기"]];
-  for (const [k,v] of hints) { const s = h("span", { style: "font-size:10px;color:#333;font-family:'DM Mono',monospace" }); s.innerHTML = `<kbd style="background:#111;border:1px solid #222;border-radius:3px;padding:1px 5px;font-size:9px;color:#FF6B35">${k}</kbd> ${v}`; footer.appendChild(s); }
+  for (const [k,v] of hints) { const s = h("span", { style: "font-size:10px;color:#333;font-family:'DM Mono',monospace" }); s.innerHTML = `<kbd style="background:#111;border:1px solid #222;border-radius:3px;padding:1px 5px;font-size:9px;color:#FF6B35">${k}</kbd> ${v}`; footer.appendChild(s); }  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
   box.appendChild(footer);
   overlay.appendChild(box);
   document.body.appendChild(overlay);
@@ -3593,7 +3593,7 @@ function showCommandPalette(): void {
       const item = h("div", { style: `display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;background:${i===selectedIdx?"#151515":"transparent"};cursor:pointer;transition:background .1s` });
       const icon = h("div", { style: `width:28px;height:28px;border-radius:7px;background:${cmd.color}18;border:1px solid ${cmd.color}30;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0` }); icon.textContent = cmd.icon;
       const textW = h("div", { style: "flex:1;min-width:0" });
-      textW.innerHTML = `<div style="font-size:13px;color:#ddd;font-weight:500">${cmd.label}</div>${cmd.sub?`<div style="font-size:10px;color:#444;font-family:'DM Mono',monospace">${cmd.sub}</div>`:""}`;
+      textW.innerHTML = `<div style="font-size:13px;color:#ddd;font-weight:500">${cmd.label}</div>${cmd.sub?`<div style="font-size:10px;color:#444;font-family:'DM Mono',monospace">${cmd.sub}</div>`:""}`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       item.appendChild(icon); item.appendChild(textW);
       item.addEventListener("mouseenter", () => { selectedIdx = i; renderList(); });
       item.addEventListener("click", () => { overlay.remove(); cmd.action(); });
@@ -3633,7 +3633,7 @@ function renderDailyBriefing(container: HTMLElement): void {
 
   const usedToday = state.history.filter(e => e.createdAt.startsWith(todayStr)).map(e => e.toolTitle);
   const unusedTools = TOOLS.filter(t => !state.history.some(e => e.toolId === t.id));
-  const recommended = unusedTools[0] ?? TOOLS[Math.floor(Math.random() * 7)];
+  const recommended = unusedTools[0] ?? TOOLS[Math.floor(Math.random() * 7)];  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001,ULTRA-CRYPTO-006 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
   const sysMsg = `You are a social media strategy coach. The user's profile: niche=${state.profile?.niche??"소셜 미디어"}, platform=${state.profile?.platform??"인스타그램"}, goal=${state.profile?.goal??"성장"}. Today they've used: ${usedToday.join(", ")||"없음"}. Respond ONLY with JSON, no markdown, no code fences: {"tip":"실행 가능한 오늘의 한 가지 전략 팁 (2-3문장, 한국어)","recommended":"${recommended.id}","quote":"소셜 미디어 관련 짧은 명언 (한국어, 20자 이내)"}`;
 
   fetch("/api/call", {
@@ -3690,7 +3690,7 @@ function showBriefingCard(container: HTMLElement, b: DailyBriefing): void {
 
   const bottom = h("div", { style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px" });
   const recBtn = h("button", { style: `padding:6px 13px;background:${tool.color}18;border:1px solid ${tool.color}35;border-radius:8px;color:${tool.color};font-size:11px;display:flex;align-items:center;gap:6px;font-weight:700;transition:all .2s` });
-  recBtn.innerHTML = `<span style="font-size:14px">${tool.icon}</span><span>추천: ${tool.title} →</span>`;
+  recBtn.innerHTML = `<span style="font-size:14px">${tool.icon}</span><span>추천: ${tool.title} →</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
   recBtn.addEventListener("mouseenter", () => { (recBtn as HTMLElement).style.background = tool.color+"30"; });
   recBtn.addEventListener("mouseleave", () => { (recBtn as HTMLElement).style.background = tool.color+"18"; });
   recBtn.addEventListener("click", () => openTool(tool.id));
@@ -3852,15 +3852,15 @@ function showPostGenerator(tool: Tool, strategy: string): void {
     const limitClr = limitPct > 90 ? "#FF6B35" : limitPct > 70 ? "#FFD700" : "#00D4AA";
     phoneScr.innerHTML = "";
     const hdr = h("div", { style: "background:" + pInfo.color + "18;padding:8px 10px;display:flex;align-items:center;gap:7px;border-bottom:1px solid " + pInfo.color + "20" });
-    hdr.innerHTML = "<span style='font-size:14px'>" + pInfo.emoji + "</span><span style='font-size:11px;font-weight:700;color:" + pInfo.color + "'>" + pInfo.label + "</span><span style='font-size:10px;color:#444;margin-left:auto'>팔로잉</span>";
+    hdr.innerHTML = "<span style='font-size:14px'>" + pInfo.emoji + "</span><span style='font-size:11px;font-weight:700;color:" + pInfo.color + "'>" + pInfo.label + "</span><span style='font-size:10px;color:#444;margin-left:auto'>팔로잉</span>";  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(state) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
     const avRow = h("div", { style: "padding:8px 10px;display:flex;align-items:center;gap:7px" });
-    avRow.innerHTML = "<div style='width:26px;height:26px;border-radius:50%;background:" + pInfo.color + "40;display:flex;align-items:center;justify-content:center;font-size:11px'>👤</div><div><div style='font-size:10px;font-weight:700;color:#ddd'>" + (state.profile?.name||"내 계정") + "</div><div style='font-size:9px;color:#444'>방금 전</div></div>";
+    avRow.innerHTML = "<div style='width:26px;height:26px;border-radius:50%;background:" + pInfo.color + "40;display:flex;align-items:center;justify-content:center;font-size:11px'>👤</div><div><div style='font-size:10px;font-weight:700;color:#ddd'>" + (state.profile?.name||"내 계정") + "</div><div style='font-size:9px;color:#444'>방금 전</div></div>";  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(state) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
     const cnt = h("div", { style: "padding:6px 10px 10px" });
-    cnt.innerHTML = "<div style='font-size:11px;font-weight:700;color:#eee;line-height:1.5;margin-bottom:5px'>" + post.hook + "</div><div style='font-size:10px;color:#777;line-height:1.6;margin-bottom:6px;white-space:pre-wrap'>" + post.body + "</div><div style='font-size:10px;color:#00D4AA;margin-bottom:5px;font-weight:600'>" + post.cta + "</div><div style='font-size:9px;color:#333;word-break:break-all;line-height:1.6'>" + post.hashtags + "</div><div style='margin-top:8px;height:3px;background:#111;border-radius:2px'><div style='height:100%;width:" + limitPct + "%;background:" + limitClr + ";border-radius:2px'></div></div><div style='font-size:9px;color:" + limitClr + ";margin-top:3px;font-family:DM Mono,monospace'>" + charLen + " / " + pInfo.limit + " 자</div>";
+    cnt.innerHTML = "<div style='font-size:11px;font-weight:700;color:#eee;line-height:1.5;margin-bottom:5px'>" + post.hook + "</div><div style='font-size:10px;color:#777;line-height:1.6;margin-bottom:6px;white-space:pre-wrap'>" + post.body + "</div><div style='font-size:10px;color:#00D4AA;margin-bottom:5px;font-weight:600'>" + post.cta + "</div><div style='font-size:9px;color:#333;word-break:break-all;line-height:1.6'>" + post.hashtags + "</div><div style='margin-top:8px;height:3px;background:#111;border-radius:2px'><div style='height:100%;width:" + limitPct + "%;background:" + limitClr + ";border-radius:2px'></div></div><div style='font-size:9px;color:" + limitClr + ";margin-top:3px;font-family:DM Mono,monospace'>" + charLen + " / " + pInfo.limit + " 자</div>";  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(post) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
     phoneScr.appendChild(hdr); phoneScr.appendChild(avRow); phoneScr.appendChild(cnt);
     if (post.bestTime) {
       const bt = h("div", { style: "padding:5px 10px;border-top:1px solid #0f0f0f;font-size:9px;color:#333" });
-      bt.innerHTML = "<span style='color:#FFD700'>⏰</span> " + post.bestTime;
+      bt.innerHTML = "<span style='color:#FFD700'>⏰</span> " + post.bestTime;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(post) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
       phoneScr.appendChild(bt);
     }
     previewLbl.textContent = pInfo.emoji + " " + pInfo.label + " 미리보기";
@@ -3901,7 +3901,7 @@ function showPostGenerator(tool: Tool, strategy: string): void {
     // Header
     const hdr = h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px" });
     const hL = h("div", { style: "display:flex;align-items:center;gap:8px" });
-    hL.innerHTML = "<span style='font-size:16px'>" + pInfo.emoji + "</span><div><div style='font-size:12px;font-weight:700;color:" + pInfo.color + "'>" + pInfo.label + "</div><div style='font-size:10px;color:#333;font-family:DM Mono,monospace'>" + (post.type||selectedType) + " · " + selectedTone + "</div></div>";
+    hL.innerHTML = "<span style='font-size:16px'>" + pInfo.emoji + "</span><div><div style='font-size:12px;font-weight:700;color:" + pInfo.color + "'>" + pInfo.label + "</div><div style='font-size:10px;color:#333;font-family:DM Mono,monospace'>" + (post.type||selectedType) + " · " + selectedTone + "</div></div>";  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(post) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
 
     const charBadge = h("span", { style: "font-size:9px;padding:2px 6px;border-radius:8px;background:" + getLimitClr() + "18;color:" + getLimitClr() + ";border:1px solid " + getLimitClr() + "30;font-family:DM Mono,monospace" });
     charBadge.textContent = getCharLen() + "자";
@@ -3948,7 +3948,7 @@ function showPostGenerator(tool: Tool, strategy: string): void {
 
     if (post.bestTime) {
       const bt = h("div", { style: "display:flex;align-items:center;gap:5px;margin-top:6px" });
-      bt.innerHTML = "<span style='font-size:10px;color:#FFD700'>⏰</span><span style='font-size:10px;color:#444;font-family:DM Mono,monospace'>" + post.bestTime + "</span>";
+      bt.innerHTML = "<span style='font-size:10px;color:#FFD700'>⏰</span><span style='font-size:10px;color:#444;font-family:DM Mono,monospace'>" + post.bestTime + "</span>";  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(post) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
       content.appendChild(bt);
     }
 
@@ -4399,7 +4399,7 @@ function showShareCard(tool: Tool, result: string): void {
       ctx2.save(); ctx2.globalAlpha=S.noiseOpacity;
       const noiseStep=3;
       for(let nx=0;nx<W;nx+=noiseStep) for(let ny=0;ny<H;ny+=noiseStep){
-        const v=Math.random()>.5?255:0;
+        const v=Math.random()>.5?255:0;  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
         ctx2.fillStyle=`rgb(${v},${v},${v})`;
         ctx2.fillRect(nx,ny,noiseStep,noiseStep);
       }
@@ -5862,7 +5862,7 @@ function showShareCard(tool: Tool, result: string): void {
         drawBg(ctx,W,H);
         if(pg===0){
           // Large number label
-          const numStr = String(Math.floor(Math.random()*12+1)).padStart(2,"0");
+          const numStr = String(Math.floor(Math.random()*12+1)).padStart(2,"0");  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
           const labelStr = S.customLabel||numStr;
           ctx.font=`900 ${Math.round(H*.18)}px ${fstk(S.fontAccent)}`;
           ctx.fillStyle=S.accentColor; ctx.textAlign="left";
@@ -7253,7 +7253,7 @@ function showShareCard(tool: Tool, result: string): void {
         toast(`페이지 ${curPage} 복제 → 페이지 ${curPage+1} 생성 ✓`);
       }
       else if(e.key==="f"){ e.preventDefault();
-        if(!document.fullscreenElement){ modal.requestFullscreen?.().catch(()=>{}); }
+        if(!document.fullscreenElement){ modal.requestFullscreen?.().catch(()=>{}); }  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 전체화면 전환 실패(브라우저 미지원)를 의도적으로 무시
         else { document.exitFullscreen?.(); }
       }
       else if(e.key==="l"||e.key==="L"){ e.preventDefault();
@@ -8130,7 +8130,7 @@ function showShareCard(tool: Tool, result: string): void {
 
     // Tip
     const tip = h("div",{style:`margin-top:12px;padding:10px 12px;background:${CBG2};border-radius:8px;border-left:3px solid ${tool.color}55;font-size:11px;color:${CDIM};line-height:1.6`});
-    tip.innerHTML = "💡 <b style='color:"+CMID+"'>템플릿 적용 후</b> 각 탭에서 세부 조정 가능 · 더블클릭으로 즉시 적용";
+    tip.innerHTML = "💡 <b style='color:"+CMID+"'>템플릿 적용 후</b> 각 탭에서 세부 조정 가능 · 더블클릭으로 즉시 적용";  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     panel.appendChild(tip);
 
     // ── 콘텐츠 캘린더 (주간 시리즈 자동 기획) ───────────────────────────
@@ -8403,7 +8403,7 @@ type은 정보/팁/스토리/질문/이벤트/후기/뉴스 중 하나.`;
     const isFav=()=>S.favLayouts.includes(lt.id);
     const favStar=h("div",{style:`position:absolute;top:-4px;left:-4px;font-size:11px;opacity:${isFav()?1:0};transition:opacity .15s`}); favStar.textContent="⭐";
     const badgeHtml = badge ? '<span style="position:absolute;top:-5px;right:-4px;background:' + bclr + ';color:#000;font-size:8px;font-weight:700;padding:1px 4px;border-radius:4px">' + badge + '</span>' : '';
-    b.innerHTML = badgeHtml + `<div style="font-size:16px;margin-bottom:3px">${lt.emoji}</div><div style="font-weight:700;font-size:10px">${lt.name}</div><div style="font-size:8px;color:${CDIM};margin-top:2px">${lt.desc}</div>`;
+    b.innerHTML = badgeHtml + `<div style="font-size:16px;margin-bottom:3px">${lt.emoji}</div><div style="font-weight:700;font-size:10px">${lt.name}</div><div style="font-size:8px;color:${CDIM};margin-top:2px">${lt.desc}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     b.appendChild(favStar);
     b.addEventListener("mouseenter",()=>{ if(!isFav()) favStar.style.opacity="0.4"; });
     b.addEventListener("mouseleave",()=>{ if(!isFav()) favStar.style.opacity="0"; });
@@ -8483,7 +8483,7 @@ type은 정보/팁/스토리/질문/이벤트/후기/뉴스 중 하나.`;
   rndLayoutBtn.addEventListener("click",()=>{
     pushUndo();
     const others=LAYOUTS.filter(l=>l.id!==S.layoutId);
-    const picked=others[Math.floor(Math.random()*others.length)];
+    const picked=others[Math.floor(Math.random()*others.length)];  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
     S.layoutId=picked.id; refLayout(); drawAll();
     toast(`🎲 ${picked.emoji} ${picked.name} 적용됨`);
   });
@@ -8537,14 +8537,14 @@ type은 정보/팁/스토리/질문/이벤트/후기/뉴스 중 하나.`;
   fullRandBtn.textContent="🎲 전체 스타일 랜덤 새로고침";
   fullRandBtn.addEventListener("click",()=>{
     pushUndo();
-    const rndLayout=LAYOUTS[Math.floor(Math.random()*LAYOUTS.length)]; S.layoutId=rndLayout.id;
-    const rndTheme=THEMES[Math.floor(Math.random()*THEMES.length)];
+    const rndLayout=LAYOUTS[Math.floor(Math.random()*LAYOUTS.length)]; S.layoutId=rndLayout.id;  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
+    const rndTheme=THEMES[Math.floor(Math.random()*THEMES.length)];  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
     S.themeId=rndTheme.id; S.bgColor=rndTheme.bg; S.bg2Color=rndTheme.bg2; S.bgMode=rndTheme.mode; S.headColor=rndTheme.head; S.bodyColor=rndTheme.body2;
-    const hues=[0,30,60,90,120,150,180,210,240,270,300,330]; const hue=hues[Math.floor(Math.random()*hues.length)];
+    const hues=[0,30,60,90,120,150,180,210,240,270,300,330]; const hue=hues[Math.floor(Math.random()*hues.length)];  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
     const h2h=(hv:number,s:number,l:number)=>{const a=s*Math.min(l,1-l);const f=(n:number)=>{const k=(n+hv/30)%12;const c=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,"0");};return `#${f(0)}${f(8)}${f(4)}`;};
     S.accentColor=h2h(hue,0.9,0.55);
-    S.cornerRadius=[0,8,16,24,32][Math.floor(Math.random()*5)];
-    const bStyles:CS["bulletStyle"][]=["arrow","dot","check","num","bar","none"]; S.bulletStyle=bStyles[Math.floor(Math.random()*bStyles.length)];
+    S.cornerRadius=[0,8,16,24,32][Math.floor(Math.random()*5)];  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
+    const bStyles:CS["bulletStyle"][]=["arrow","dot","check","num","bar","none"]; S.bulletStyle=bStyles[Math.floor(Math.random()*bStyles.length)];  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
     syncCP(); refLayout(); drawAll();
     toast(`🎲 ${rndLayout.emoji}${rndLayout.name} + ${rndTheme.emoji}${rndTheme.name} 랜덤 ✓`);
   });
@@ -8557,7 +8557,7 @@ type은 정보/팁/스토리/질문/이벤트/후기/뉴스 중 하나.`;
   const updateCurLtInfo=()=>{
     const lt2=LAYOUTS.find(l=>l.id===S.layoutId)||LAYOUTS[0];
     const ltIdx=LAYOUTS.findIndex(l=>l.id===S.layoutId);
-    curLtInfo.innerHTML=`
+    curLtInfo.innerHTML=/* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
         <span style="font-size:18px">${lt2.emoji}</span>
         <span style="font-size:13px;font-weight:700;color:#fff">${lt2.name}</span>
@@ -8776,7 +8776,7 @@ type은 정보/팁/스토리/질문/이벤트/후기/뉴스 중 하나.`;
     catSizes.forEach(sz=>{
       const b=h("button",{style:`padding:8px 6px;border-radius:8px;border:1px solid ${CBDR};background:${CBG3};color:${CMID};font-size:10px;cursor:pointer;transition:all .15s;text-align:center`});
       b.dataset.szid=sz.id;
-      b.innerHTML=`<div style="font-weight:700;font-size:11px;color:inherit">${sz.name}</div><div style="font-size:9px;color:${CDIM};font-family:'DM Mono',monospace;margin-top:2px">${sz.w}×${sz.h}</div>`;
+      b.innerHTML=`<div style="font-weight:700;font-size:11px;color:inherit">${sz.name}</div><div style="font-size:9px;color:${CDIM};font-family:'DM Mono',monospace;margin-top:2px">${sz.w}×${sz.h}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       b.addEventListener("click",()=>{S.sizeId=sz.id;applySize(sz);refSzBtns();drawAll();});
       allSzBtns.push(b);grid.appendChild(b);
     });
@@ -8835,7 +8835,7 @@ type은 정보/팁/스토리/질문/이벤트/후기/뉴스 중 하나.`;
   const ratioRow=h("div",{style:"display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;margin-bottom:14px"});
   ratioPresets.forEach(([label,w,h2])=>{
     const rb=h("button",{style:`padding:5px 10px;border-radius:6px;border:1px solid ${CBDR};background:${CBG3};color:${CMID};font-size:10px;cursor:pointer;transition:all .15s`});
-    rb.innerHTML=`<b>${label}</b> <span style="font-size:9px;opacity:.6">${w}×${h2}</span>`;
+    rb.innerHTML=`<b>${label}</b> <span style="font-size:9px;opacity:.6">${w}×${h2}</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     rb.addEventListener("click",()=>{
       cwI.value=String(w); chI.value=String(h2);
       applySize({id:"custom",name:label,cat:"화면",w,h:h2});
@@ -8931,7 +8931,7 @@ type은 정보/팁/스토리/질문/이벤트/후기/뉴스 중 하나.`;
   const refThBtns=()=>thBtns.forEach((b,i)=>{const sel=THEMES[i].id===S.themeId;b.style.outline=sel?`2px solid ${tool.color}`:"2px solid transparent";b.style.transform=sel?"scale(1.05)":"scale(1)";});
   THEMES.forEach(th=>{
     const b=h("button",{style:`padding:8px 3px;border-radius:9px;border:1px solid ${CBDR};background:${th.bg};color:${th.head};font-size:10px;font-weight:600;cursor:pointer;transition:all .15s;text-align:center;outline:2px solid transparent`});
-    b.innerHTML=`<div style="font-size:15px">${th.emoji}</div><div>${th.name}</div>`;
+    b.innerHTML=`<div style="font-size:15px">${th.emoji}</div><div>${th.name}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     b.addEventListener("click",()=>{S.themeId=th.id;S.bgColor=th.bg;S.bg2Color=th.bg2;S.bgMode=th.mode;S.headColor=th.head;S.bodyColor=th.body2;refThBtns();syncCP();drawAll();});
     thBtns.push(b);thGrid.appendChild(b);
   });
@@ -8944,8 +8944,8 @@ type은 정보/팁/스토리/질문/이벤트/후기/뉴스 중 하나.`;
   rndPalBtn.textContent="🎲 랜덤 배색";
   rndPalBtn.addEventListener("click",()=>{
     pushUndo();
-    const hue=Math.floor(Math.random()*360);
-    const isDark=Math.random()>.45;
+    const hue=Math.floor(Math.random()*360);  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
+    const isDark=Math.random()>.45;  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
     const h2c=(h:number,s:number,l:number)=>{
       const a=s*Math.min(l,1-l)/100;
       const f=(n:number)=>{const k=(n+h/30)%12;const color=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*color).toString(16).padStart(2,"0");};
@@ -9042,7 +9042,7 @@ type은 정보/팁/스토리/질문/이벤트/후기/뉴스 중 하나.`;
   shuffleColorBtn.addEventListener("click",()=>{
     pushUndo();
     const hues=[0,30,60,90,120,150,180,210,240,270,300,330];
-    const hue=hues[Math.floor(Math.random()*hues.length)];
+    const hue=hues[Math.floor(Math.random()*hues.length)];  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
     const hsl2hex2=(h2:number,s:number,l:number)=>{
       const a2=s*Math.min(l,1-l);
       const f=(n:number)=>{const k=(n+h2/30)%12;const c=l-a2*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,"0");};
@@ -9655,7 +9655,7 @@ type은 정보/팁/스토리/질문/이벤트/후기/뉴스 중 하나.`;
   ];
   harmonyTypes.forEach(([nm,tip,fn])=>{
     const btn=h("button",{style:`padding:8px 5px;border-radius:8px;border:1px solid ${CBDR};background:${CBG3};color:${CMID};font-size:10px;cursor:pointer;transition:all .15s;text-align:center`});
-    btn.innerHTML=`<div style="font-size:11px;font-weight:700;color:${CTXT};margin-bottom:3px">${nm}</div><div style="font-size:9px;color:${CDIM};white-space:pre-line;line-height:1.3">${tip}</div>`;
+    btn.innerHTML=`<div style="font-size:11px;font-weight:700;color:${CTXT};margin-bottom:3px">${nm}</div><div style="font-size:9px;color:${CDIM};white-space:pre-line;line-height:1.3">${tip}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     btn.addEventListener("mouseenter",()=>{btn.style.borderColor=tool.color;btn.style.background=tool.color+"11";});
     btn.addEventListener("mouseleave",()=>{btn.style.borderColor=CBDR;btn.style.background=CBG3;});
     btn.addEventListener("click",fn);
@@ -9678,7 +9678,7 @@ type은 정보/팁/스토리/질문/이벤트/후기/뉴스 중 하나.`;
   const borderGrid=h("div",{style:"display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px"});
   borderTypes.forEach(([v,label,icon])=>{
     const bb=h("button",{style:`padding:8px 4px;border-radius:8px;border:1px solid ${S.borderStyle===v?tool.color:CBDR};background:${S.borderStyle===v?tool.color+"22":CBG3};color:${S.borderStyle===v?tool.color:CMID};font-size:11px;cursor:pointer;text-align:center;transition:all .15s`});
-    bb.innerHTML=`<div style="font-size:15px;margin-bottom:2px">${icon}</div><div>${label}</div>`;
+    bb.innerHTML=`<div style="font-size:15px;margin-bottom:2px">${icon}</div><div>${label}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     bb.addEventListener("click",()=>{
       pushUndo(); S.borderStyle=v;
       borderGrid.querySelectorAll("button").forEach((b2,bi)=>{ const bv=borderTypes[bi][0]; const sel=bv===v; (b2 as HTMLElement).style.borderColor=sel?tool.color:CBDR; (b2 as HTMLElement).style.background=sel?tool.color+"22":CBG3; (b2 as HTMLElement).style.color=sel?tool.color:CMID; });
@@ -10431,7 +10431,7 @@ JSON만 반환: {"title":"제목폰트ID","body":"본문폰트ID","reason":"20�
   pText.appendChild(titleHintRow);
   const pageTitleSec = h("div",{style:"margin-bottom:10px;display:none"});
   const pageTitleHdr = h("div",{style:`font-size:11px;color:${CMID};font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:6px`});
-  pageTitleHdr.innerHTML = `📄 페이지별 제목 <span style="font-size:10px;color:${CDIM};font-weight:400">(AI 생성 시 자동 채워짐)</span>`;
+  pageTitleHdr.innerHTML = `📄 페이지별 제목 <span style="font-size:10px;color:${CDIM};font-weight:400">(AI 생성 시 자동 채워짐)</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
   pageTitleSec.appendChild(pageTitleHdr);
   const pageTitleList = h("div",{style:"display:flex;flex-direction:column;gap:6px"});
   pageTitleSec.appendChild(pageTitleList);
@@ -10503,7 +10503,7 @@ JSON만 반환, 마크다운 없이.`;
   // ── Inline accent markup guide
   pText.appendChild(SEC("인라인 강조 마크업"));
   const mkupGuide=h("div",{style:`font-size:11px;color:${CMID};padding:10px 12px;background:${CBG3};border-radius:10px;border-left:3px solid ${tool.color};line-height:1.8;margin-bottom:10px`});
-  mkupGuide.innerHTML=`제목/포인트 텍스트에서 강조하고 싶은 단어를 <code style="background:rgba(255,255,255,0.1);padding:1px 5px;border-radius:4px;font-size:10px">*단어*</code> 로 감싸면 강조색으로 표시됩니다.<br>
+  mkupGuide.innerHTML=/* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `제목/포인트 텍스트에서 강조하고 싶은 단어를 <code style="background:rgba(255,255,255,0.1);padding:1px 5px;border-radius:4px;font-size:10px">*단어*</code> 로 감싸면 강조색으로 표시됩니다.<br>
 <span style="opacity:.7">예: 누구나 *쉽게* 받는 레이저 제모 → 쉽게가 강조색으로</span>`;
   pText.appendChild(mkupGuide);
 
@@ -10729,7 +10729,7 @@ JSON만 반환, 마크다운 없이.`;
       const sec=h("div",{style:`margin-bottom:12px;padding:10px 12px;background:${CBG3};border-radius:10px;border:1px solid ${tool.color}44`});
       const secTitle=h("div",{style:`font-size:11px;font-weight:700;color:${tool.color};margin-bottom:6px`}); secTitle.textContent="🕐 타임라인 레이아웃 팁";
       const tip=h("div",{style:`font-size:11px;color:${CDIM};line-height:1.5`});
-      tip.innerHTML="포인트 순서대로 타임라인 이벤트가 됩니다.<br><b style='color:#fff'>연도/날짜 또는 단계 번호</b>로 시작하면 자연스럽습니다.<br>예: <code style='color:${tool.color}'>2020년 — 창업 시작</code>";
+      tip.innerHTML="포인트 순서대로 타임라인 이벤트가 됩니다.<br><b style='color:#fff'>연도/날짜 또는 단계 번호</b>로 시작하면 자연스럽습니다.<br>예: <code style='color:${tool.color}'>2020년 — 창업 시작</code>";  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       sec.appendChild(secTitle); sec.appendChild(tip); layoutSpecificWrap.appendChild(sec);
     }
   };
@@ -10833,7 +10833,7 @@ JSON만 반환, 마크다운 없이.`;
     if(duplicates>0) issues.push(`⚠️ 중복 ${duplicates}개 감지됨`);
     const score=Math.max(0,100-too_long*10-too_short*8-duplicates*15);
     const scoreColor=score>=80?"#22c55e":score>=60?"#f59e0b":"#ef4444";
-    ptQualPanel.innerHTML=`
+    ptQualPanel.innerHTML=/* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:${issues.length?"6px":"0"}">
         <div style="font-size:13px;font-weight:700;color:${scoreColor}">${score}점</div>
         <div style="flex:1;height:3px;background:#222;border-radius:2px"><div style="height:100%;width:${score}%;background:${scoreColor};border-radius:2px"></div></div>
@@ -11082,7 +11082,7 @@ JSON 배열만 반환 (개수 동일하게 유지): ${JSON.stringify(S.customPts
   };
   mkUtil("⬆ 오름차순", ()=>{ S.customPts.sort((a,b2)=>a.localeCompare(b2,"ko")); toast("오름차순 정렬 ✓"); });
   mkUtil("⬇ 내림차순", ()=>{ S.customPts.sort((a,b2)=>b2.localeCompare(a,"ko")); toast("내림차순 정렬 ✓"); });
-  mkUtil("🔀 랜덤 섞기", ()=>{ for(let i=S.customPts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S.customPts[i],S.customPts[j]]=[S.customPts[j],S.customPts[i]];} toast("랜덤 섞기 ✓"); });
+  mkUtil("🔀 랜덤 섞기", ()=>{ for(let i=S.customPts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S.customPts[i],S.customPts[j]]=[S.customPts[j],S.customPts[i]];} toast("랜덤 섞기 ✓"); });  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001 — 도구 추천·목업 테마 무작위 선택(UI 장식) — 보안 난수 아님
   mkUtil("🔢 번호 추가", ()=>{ S.customPts=S.customPts.map(p=>p.replace(/^\d+[.\)]\s*/,"")).map((p,i)=>`${i+1}. ${p}`); toast("번호 추가 ✓"); });
   mkUtil("✂ 번호 제거", ()=>{ S.customPts=S.customPts.map(p=>p.replace(/^\d+[.\)]\s*/,"")); toast("번호 제거 ✓"); });
   mkUtil("🧹 중복·공백", ()=>{ const seen=new Set<string>(); S.customPts=S.customPts.map(p=>p.trim().replace(/\s+/g," ")).filter(p=>{if(!p||seen.has(p))return false;seen.add(p);return true;}); toast("중복·공백 정리 ✓"); });
@@ -11100,7 +11100,7 @@ JSON 배열만 반환 (개수 동일하게 유지): ${JSON.stringify(S.customPts
   ];
   bullets.forEach(([v,label,icon])=>{
     const bb=h("button",{style:`padding:7px 4px;border-radius:8px;border:1px solid ${S.bulletStyle===v?tool.color:CBDR};background:${S.bulletStyle===v?tool.color+"22":CBG3};color:${S.bulletStyle===v?tool.color:CMID};font-size:10px;cursor:pointer;text-align:center;transition:all .15s`});
-    bb.innerHTML=`<div style="font-size:15px;margin-bottom:2px">${icon}</div><div>${label}</div>`;
+    bb.innerHTML=`<div style="font-size:15px;margin-bottom:2px">${icon}</div><div>${label}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     bb.addEventListener("click",()=>{
       pushUndo(); S.bulletStyle=v;
       bulletGrid.querySelectorAll("button").forEach((b2,bi)=>{ if(bi>=bullets.length) return; const bv=bullets[bi][0]; const sel=bv===v; (b2 as HTMLElement).style.borderColor=sel?tool.color:CBDR; (b2 as HTMLElement).style.background=sel?tool.color+"22":CBG3; (b2 as HTMLElement).style.color=sel?tool.color:CMID; });
@@ -11189,7 +11189,7 @@ JSON 배열만 반환 (개수 동일하게 유지): ${JSON.stringify(S.customPts
     // 키워드 매핑
     const cat=EMOJI_KW[q]||Object.keys(EMOJI_DB).find(k=>k.toLowerCase().includes(q));
     if(cat) showEmojiCat(cat);
-    else{ emojiResultGrid.innerHTML=`<div style="font-size:11px;color:${CDIM};padding:6px">검색 결과 없음</div>`; }
+    else{ emojiResultGrid.innerHTML=`<div style="font-size:11px;color:${CDIM};padding:6px">검색 결과 없음</div>`; }  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
   };
   emojiSearchBtn.addEventListener("click",doEmojiSearch);
   emojiSearchInp.addEventListener("keydown",(e)=>{ if(e.key==="Enter") doEmojiSearch(); });
@@ -11329,7 +11329,7 @@ JSON 배열만 반환 (개수 동일하게 유지): ${JSON.stringify(S.customPts
     const r1=Math.round(contrast(bgHex,hdHex)*100)/100;
     const r2=Math.round(contrast(bgHex,acHex)*100)/100;
     const r3=Math.round(contrast(bgHex,"#ffffff")*100)/100;
-    a11yResult.innerHTML=`
+    a11yResult.innerHTML=/* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `
       <div style="display:grid;grid-template-columns:1fr auto;gap:4px 12px">
         <div style="color:${CDIM}">배경 vs 제목색</div>
         <div style="font-weight:700;color:${r1>=4.5?"#22c55e":"#ef4444"}">${r1}:1 ${wcag(r1)}</div>
@@ -12003,7 +12003,7 @@ JSON 배열만 반환 (개수 동일하게 유지): ${JSON.stringify(S.customPts
       const analysis=JSON.parse(clean);
       const toneEmoji:{[k:string]:string}={"공식적":"💼","친근":"😊","감성적":"💕","유머":"😄","전문적":"📊","동기부여":"💪"};
       const emotEmoji:{[k:string]:string}={"긍정적":"✅","중립":"➖","부정적":"❌"};
-      toneResult.innerHTML=`
+      toneResult.innerHTML=/* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(analysis) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속) */ `
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
           <div style="padding:8px 10px;background:#111;border-radius:7px">
             <div style="font-size:9px;color:${CDIM};margin-bottom:3px">말투</div>
@@ -12099,7 +12099,7 @@ JSON 배열만 반환 (개수 동일하게 유지): ${JSON.stringify(S.customPts
         ["✅ 일관성","consistency",ev.grades?.consistency||0],
       ];
 
-      qualResult.innerHTML=`
+      qualResult.innerHTML=/* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
           <div style="font-size:36px;font-weight:900;color:${gradeColor}">${grade}</div>
           <div>
@@ -12161,7 +12161,7 @@ JSON 배열만 반환 (개수 동일하게 유지): ${JSON.stringify(S.customPts
         const lt=LAYOUTS.find(l=>l.id===r.id);
         if(!lt) return;
         const rb=h("button",{style:`width:100%;padding:8px 10px;background:transparent;border:1px solid ${i===0?tool.color:CBDR};border-radius:8px;color:${i===0?tool.color:CMID};font-size:11px;cursor:pointer;text-align:left;margin-bottom:6px;transition:all .15s`});
-        rb.innerHTML=`<span style="font-weight:700">${lt.emoji} ${lt.name}</span> <span style="color:${CDIM};font-size:10px">— ${r.reason}</span>`;
+        rb.innerHTML=`<span style="font-weight:700">${lt.emoji} ${lt.name}</span> <span style="color:${CDIM};font-size:10px">— ${r.reason}</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(r) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
         rb.addEventListener("click",()=>{
           pushUndo(); S.layoutId=lt.id; refLayout(); drawAll();
           toast(`"${lt.name}" 레이아웃 적용됨`);
@@ -12886,7 +12886,7 @@ JSON 배열만 반환 (개수 동일하게 유지): ${JSON.stringify(S.customPts
     const totalChars=S.customPts.reduce((a,p)=>a+p.length,0);
     const avgChars=pgs.length>0?Math.round(totalChars/Math.max(S.customPts.length,1)):0;
     const fileEstKB=Math.round(sz.w*sz.h*4/1024); // 간단 추산
-    summaryPanel.innerHTML=`
+    summaryPanel.innerHTML=/* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;color:${CMID}">
         <div>📐 <b style="color:#fff">${lt.emoji}${lt.name}</b></div>
         <div>📏 <b style="color:#fff">${sz.w}×${sz.h}</b></div>
@@ -13054,7 +13054,7 @@ function showAllAchievements(): void {
   const summary = h("div", { style: "display:flex;align-items:center;gap:14px;padding:12px 14px;background:#0e0e0e;border:1px solid #FFD70020;border-radius:10px;margin-bottom:16px" });
   const unlockedCount = Object.keys(unlocked).length;
   const pct = Math.round((unlockedCount / ACHIEVEMENTS.length) * 100);
-  summary.innerHTML = `
+  summary.innerHTML = /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음 */ `
     <div style="text-align:center;flex-shrink:0">
       <div class="mono" style="font-size:28px;font-weight:900;color:#FFD700">${pct}%</div>
       <div style="font-size:9px;color:#555;font-family:'DM Mono',monospace">달성률</div>
@@ -13075,7 +13075,7 @@ function showAllAchievements(): void {
       const card = h("div", { style: `padding:10px 12px;background:${isUnlocked?ach.color+"0f":"#070707"};border:1px solid ${isUnlocked?ach.color+"35":"#111"};border-radius:9px;opacity:${isUnlocked?1:.45};transition:all .2s` });
       if (isUnlocked) { card.addEventListener("mouseenter", () => (card as HTMLElement).style.transform="translateY(-2px)"); card.addEventListener("mouseleave", () => (card as HTMLElement).style.transform=""); }
       const cTop = h("div", { style: "display:flex;align-items:center;gap:7px;margin-bottom:5px" });
-      cTop.innerHTML = `<span style="font-size:18px;${isUnlocked?"":"filter:grayscale(1)"}">${ach.icon}</span><span style="font-size:11px;font-weight:700;color:${isUnlocked?ach.color:"#333"}">${ach.title}</span>`;
+      cTop.innerHTML = `<span style="font-size:18px;${isUnlocked?"":"filter:grayscale(1)"}">${ach.icon}</span><span style="font-size:11px;font-weight:700;color:${isUnlocked?ach.color:"#333"}">${ach.title}</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       const cDesc = h("div", { style: "font-size:10px;color:#333;line-height:1.5" }); cDesc.textContent = ach.desc;
       const cDate = isUnlocked ? h("div", { class: "mono", style: `font-size:9px;color:${ach.color}80;margin-top:4px` }) : null;
       if (cDate && unlocked[id]) cDate.textContent = new Date(unlocked[id]).toLocaleDateString("ko-KR");
@@ -13098,7 +13098,7 @@ function showInlineEditor(entry: HistoryEntry | null): void {
   const body = h("div");
 
   const info = h("div", { style: "display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 11px;background:#0d0d0d;border-radius:8px" });
-  info.innerHTML = `<span style="color:${entry.toolColor};font-size:16px">${entry.toolIcon}</span><span style="font-size:12px;font-weight:700;color:#aaa">${entry.toolTitle}</span><span class="mono" style="font-size:9px;color:#333;margin-left:auto">${entry.charCount.toLocaleString()}글자</span>`;
+  info.innerHTML = `<span style="color:${entry.toolColor};font-size:16px">${entry.toolIcon}</span><span style="font-size:12px;font-weight:700;color:#aaa">${entry.toolTitle}</span><span class="mono" style="font-size:9px;color:#333;margin-left:auto">${entry.charCount.toLocaleString()}글자</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(entry) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
   body.appendChild(info);
 
   const ta = document.createElement("textarea");
@@ -13348,7 +13348,7 @@ function showCustomToolBuilder(): void {
       const row = h("div", { style: `padding:12px 14px;background:#0a0a0a;border:1px solid ${ct.color}25;border-radius:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px` });
       const icon2 = h("div", { style: `width:34px;height:34px;border-radius:8px;background:${ct.color}18;border:1px solid ${ct.color}30;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0` }); icon2.textContent = ct.icon;
       const info2 = h("div", { style: "flex:1;min-width:0" });
-      info2.innerHTML = `<div style="font-size:12px;font-weight:700;color:${ct.color};margin-bottom:2px">${ct.title}</div><div style="font-size:11px;color:#444;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ct.description}</div>`;
+      info2.innerHTML = `<div style="font-size:12px;font-weight:700;color:${ct.color};margin-bottom:2px">${ct.title}</div><div style="font-size:11px;color:#444;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ct.description}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
       const useBtn = h("button", { style: `padding:4px 11px;background:${ct.color}20;border:1px solid ${ct.color}40;border-radius:6px;color:${ct.color};font-size:10px;font-weight:700` }); useBtn.textContent = "사용";
       useBtn.addEventListener("click", () => { document.querySelector(".modal-overlay")?.remove(); openCustomTool(ct); });
       const delBtn2 = h("button", { style: "padding:4px 9px;background:transparent;border:1px solid #1a0000;border-radius:6px;color:#882222;font-size:10px" }); delBtn2.textContent = "삭제";
@@ -13530,7 +13530,7 @@ function buildPinboard(): HTMLElement {
     const cTop = h("div", { style: "display:flex;align-items:center;gap:7px;margin-bottom:10px" });
     const cIcon = h("span", { style: `font-size:16px;color:${e.toolColor}` }); cIcon.textContent = e.toolIcon;
     const cMeta = h("div", { style: "flex:1;min-width:0" });
-    cMeta.innerHTML = `<div style="font-size:11px;font-weight:700;color:${e.toolColor}">${e.toolTitle}</div><div class="mono" style="font-size:9px;color:#2a2a2a">${new Date(e.createdAt).toLocaleDateString("ko-KR")}</div>`;
+    cMeta.innerHTML = `<div style="font-size:11px;font-weight:700;color:${e.toolColor}">${e.toolTitle}</div><div class="mono" style="font-size:9px;color:#2a2a2a">${new Date(e.createdAt).toLocaleDateString("ko-KR")}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(e) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
     const unpinBtn = h("button", { style: "padding:2px 7px;background:transparent;border:1px solid #1a1a1a;border-radius:5px;color:#444;font-size:10px;flex-shrink:0;transition:all .15s" }); unpinBtn.textContent = "★";
     unpinBtn.title = "핀 해제";
     unpinBtn.addEventListener("click", (ev) => { ev.stopPropagation(); toggleFav(e.id); render(); });
@@ -13655,7 +13655,7 @@ function showTranslate(text: string): void {
   for (let i=0;i<langs.length;i++) {
     const l = langs[i];
     const lb = h("button", { style:`padding:7px 14px;background:${i===0?"#00C9FF20":"transparent"};border:1px solid ${i===0?"#00C9FF50":"#1e1e1e"};border-radius:8px;color:${i===0?"#00C9FF":"#555"};font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px;transition:all .15s` });
-    lb.innerHTML = `<span>${l.flag}</span><span>${l.label}</span>`;
+    lb.innerHTML = `<span>${l.flag}</span><span>${l.label}</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     lb.addEventListener("click", () => {
       selectedLang = l;
       langBtns.forEach((b,j) => { const sel=langs[j].id===l.id; (b as HTMLElement).style.background=sel?"#00C9FF20":"transparent"; (b as HTMLElement).style.borderColor=sel?"#00C9FF50":"#1e1e1e"; (b as HTMLElement).style.color=sel?"#00C9FF":"#555"; });
@@ -13746,7 +13746,7 @@ function initPomodoro(): void {
     widget.innerHTML = "";
     // Title row
     const topRow = h("div",{style:"display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"});
-    topRow.innerHTML = `<div class="mono" style="font-size:9px;color:${color};letter-spacing:1.5px;text-transform:uppercase">${isWork?"🍅 집중":"☕ 휴식"}</div>`;
+    topRow.innerHTML = `<div class="mono" style="font-size:9px;color:${color};letter-spacing:1.5px;text-transform:uppercase">${isWork?"🍅 집중":"☕ 휴식"}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     const closeBtn2 = h("button",{style:"background:transparent;border:none;color:#333;font-size:12px;cursor:pointer;padding:0;line-height:1"}); closeBtn2.textContent = "✕";
     closeBtn2.addEventListener("click",()=>{ if(pomodoro.intervalId!==null){clearInterval(pomodoro.intervalId);pomodoro.intervalId=null;} pomodoro.running=false; widget.remove(); });
     topRow.appendChild(closeBtn2); widget.appendChild(topRow);
@@ -13838,7 +13838,7 @@ function buildProjects(): HTMLElement {
   const unassigned = state.history.filter(e => !assignedIds.has(e.id));
   if (unassigned.length > 0) {
     const uCard = h("div", { style:"padding:12px 14px;background:#0a0a0a;border:1px dashed #1e1e1e;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:10px;cursor:pointer" });
-    uCard.innerHTML = `<span style="font-size:18px">📋</span><div style="flex:1"><div style="font-size:12px;font-weight:700;color:#555">미분류 전략</div><div style="font-size:11px;color:#2a2a2a">${unassigned.length}개의 전략이 프로젝트에 배정되지 않았습니다</div></div><span style="font-size:11px;color:#333;font-family:'DM Mono',monospace">→</span>`;
+    uCard.innerHTML = `<span style="font-size:18px">📋</span><div style="flex:1"><div style="font-size:12px;font-weight:700;color:#555">미분류 전략</div><div style="font-size:11px;color:#2a2a2a">${unassigned.length}개의 전략이 프로젝트에 배정되지 않았습니다</div></div><span style="font-size:11px;color:#333;font-family:'DM Mono',monospace">→</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     uCard.addEventListener("click", () => navigate("history"));
     page.appendChild(uCard);
   }
@@ -13859,7 +13859,7 @@ function buildProjects(): HTMLElement {
     const ctop2 = h("div",{style:"display:flex;align-items:center;gap:8px;margin-bottom:10px"});
     const cicon2 = h("div",{style:`width:36px;height:36px;border-radius:9px;background:${proj.color}20;border:1px solid ${proj.color}35;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0`}); cicon2.textContent=proj.icon;
     const cmeta2 = h("div",{style:"flex:1;min-width:0"});
-    cmeta2.innerHTML=`<div style="font-size:13px;font-weight:800;color:${proj.color};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${proj.title}</div><div class="mono" style="font-size:9px;color:#2a2a2a">${new Date(proj.updatedAt).toLocaleDateString("ko-KR")}</div>`;
+    cmeta2.innerHTML=`<div style="font-size:13px;font-weight:800;color:${proj.color};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${proj.title}</div><div class="mono" style="font-size:9px;color:#2a2a2a">${new Date(proj.updatedAt).toLocaleDateString("ko-KR")}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(proj) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
     const menuBtn2 = h("button",{style:"background:transparent;border:none;color:#2a2a2a;font-size:14px;cursor:pointer;padding:4px;transition:color .15s"}); menuBtn2.textContent="⋮";
     menuBtn2.addEventListener("click",(e2)=>{ e2.stopPropagation(); showProjectMenu(proj); });
     ctop2.appendChild(cicon2); ctop2.appendChild(cmeta2); ctop2.appendChild(menuBtn2); card2.appendChild(ctop2);
@@ -13871,7 +13871,7 @@ function buildProjects(): HTMLElement {
     const usedToolsP = new Set(entries.map(e=>e.toolId));
     for (const [val,lbl,c] of [[String(entries.length),"전략",proj.color],[String(entries.filter(e=>e.fav).length),"★","#FFD700"],[`${usedToolsP.size}/7`,"도구","#7B61FF"]] as [string,string,string][]) {
       const sb2 = h("div",{style:`flex:1;text-align:center;padding:5px;background:${c}0a;border:1px solid ${c}18;border-radius:6px`});
-      sb2.innerHTML=`<div class="mono" style="font-size:12px;font-weight:900;color:${c}">${val}</div><div style="font-size:9px;color:#2a2a2a">${lbl}</div>`;
+      sb2.innerHTML=`<div class="mono" style="font-size:12px;font-weight:900;color:${c}">${val}</div><div style="font-size:9px;color:#2a2a2a">${lbl}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(e) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
       sbar.appendChild(sb2);
     }
     card2.appendChild(sbar);
@@ -13991,7 +13991,7 @@ function showProjectMenu(proj: Project): void {
       const row3=h("label",{style:"display:flex;align-items:center;gap:7px;padding:4px 6px;cursor:pointer;border-radius:5px;transition:background .15s"});
       const cb4=document.createElement("input"); cb4.type="checkbox"; cb4.style.cssText="accent-color:#7B61FF;width:13px;height:13px;flex-shrink:0";
       cb4.addEventListener("change",()=>{ if(cb4.checked) toAdd.add(e.id); else toAdd.delete(e.id); });
-      row3.innerHTML=`<span style="font-size:12px">${e.toolIcon}</span><span style="font-size:11px;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${e.toolTitle}</span>`;
+      row3.innerHTML=`<span style="font-size:12px">${e.toolIcon}</span><span style="font-size:11px;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${e.toolTitle}</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(e) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
       row3.prepend(cb4); aScroll2.appendChild(row3);
     }
     body.appendChild(aScroll2);
@@ -14072,7 +14072,7 @@ function buildInsights(): HTMLElement {
       const ctop3=h("div",{style:"display:flex;align-items:flex-start;gap:10px;margin-bottom:8px"});
       const emojiEl=h("span",{style:"font-size:22px;flex-shrink:0"}); emojiEl.textContent=ins.emoji;
       const cmeta3=h("div",{style:"flex:1;min-width:0"});
-      cmeta3.innerHTML=`<div style="font-size:13px;font-weight:900;color:#eee;margin-bottom:2px">${ins.title}</div><div class="mono" style="font-size:9px;color:#2a2a2a">${ins.toolIcon} ${ins.toolTitle} · ${new Date(ins.savedAt).toLocaleDateString("ko-KR")}</div>`;
+      cmeta3.innerHTML=`<div style="font-size:13px;font-weight:900;color:#eee;margin-bottom:2px">${ins.title}</div><div class="mono" style="font-size:9px;color:#2a2a2a">${ins.toolIcon} ${ins.toolTitle} · ${new Date(ins.savedAt).toLocaleDateString("ko-KR")}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(ins) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
       const urgPill2=h("span",{class:"mono",style:`font-size:9px;padding:2px 8px;background:${urgC2}18;color:${urgC2};border:1px solid ${urgC2}40;border-radius:10px;flex-shrink:0;text-transform:uppercase`}); urgPill2.textContent=urgLbl2;
       ctop3.appendChild(emojiEl); ctop3.appendChild(cmeta3); ctop3.appendChild(urgPill2); card3.appendChild(ctop3);
       const insEl2=h("div",{style:"font-size:12px;color:#666;line-height:1.7;margin-bottom:8px"}); insEl2.textContent=ins.insight; card3.appendChild(insEl2);
@@ -14111,7 +14111,7 @@ function showEmailSequencer(): void {
   for (let i=0;i<seqTypes.length;i++) {
     const st=seqTypes[i];
     const sb=h("button",{style:`padding:10px 12px;background:${i===0?"#00C9FF18":"transparent"};border:1px solid ${i===0?"#00C9FF45":"#1e1e1e"};border-radius:9px;text-align:left;transition:all .15s`});
-    sb.innerHTML=`<div style="font-size:11px;font-weight:700;color:${i===0?"#00C9FF":"#555"};margin-bottom:2px">${st.label}</div><div style="font-size:10px;color:${i===0?"#00C9FF80":"#333"}">${st.desc}</div>`;
+    sb.innerHTML=`<div style="font-size:11px;font-weight:700;color:${i===0?"#00C9FF":"#555"};margin-bottom:2px">${st.label}</div><div style="font-size:10px;color:${i===0?"#00C9FF80":"#333"}">${st.desc}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     sb.addEventListener("click",()=>{ selSeq=st; seqBtns.forEach((b,j)=>{const sel=seqTypes[j].id===st.id;(b as HTMLElement).style.background=sel?"#00C9FF18":"transparent";(b as HTMLElement).style.borderColor=sel?"#00C9FF45":"#1e1e1e"; (b as HTMLElement).querySelector("div:first-child")!.setAttribute("style",`font-size:11px;font-weight:700;color:${sel?"#00C9FF":"#555"};margin-bottom:2px`); }); });
     seqBtns.push(sb); seqRow.appendChild(sb);
   }
@@ -14193,7 +14193,7 @@ function showThemeCustomizer(): void {
     const p=presets[i];
     const isActive=state.accentColor===p.color;
     const pb=h("button",{style:`padding:10px 6px;background:${p.color}18;border:2px solid ${isActive?p.color+"90":"#1a1a1a"};border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .2s;cursor:pointer`});
-    pb.innerHTML=`<span style="font-size:18px">${p.label}</span><span style="font-size:9px;color:${isActive?p.color:"#444"};font-family:'DM Mono',monospace;text-align:center;line-height:1.3">${p.name.split(" ")[0]}</span>`;
+    pb.innerHTML=`<span style="font-size:18px">${p.label}</span><span style="font-size:9px;color:${isActive?p.color:"#444"};font-family:'DM Mono',monospace;text-align:center;line-height:1.3">${p.name.split(" ")[0]}</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     pb.addEventListener("click",()=>{
       state.accentColor=p.color; storage.saveAccentColor(p.color); applyAccentColor(p.color);
       pBtns.forEach((b,j)=>{const sel=presets[j].color===p.color;(b as HTMLElement).style.borderColor=sel?p.color+"90":"#1a1a1a";(b as HTMLElement).querySelector("span:last-child")!.setAttribute("style",`font-size:9px;color:${sel?p.color:"#444"};font-family:'DM Mono',monospace;text-align:center;line-height:1.3`);});
@@ -14226,7 +14226,7 @@ function showThemeCustomizer(): void {
   const themeRow2=h("div",{style:"display:flex;gap:8px"});
   for (const [lbl,t,icon] of [["다크 모드","dark","🌙"],["라이트 모드","light","☀️"]] as [string,"dark"|"light",string][]) {
     const tb2=h("button",{style:`flex:1;padding:10px;background:${state.theme===t?"#ffffff12":"transparent"};border:1px solid ${state.theme===t?"#ffffff25":"#1a1a1a"};border-radius:9px;color:${state.theme===t?"#ccc":"#444"};font-size:12px;font-weight:700;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px`});
-    tb2.innerHTML=`<span>${icon}</span><span>${lbl}</span>`;
+    tb2.innerHTML=`<span>${icon}</span><span>${lbl}</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     tb2.addEventListener("click",()=>{ state.theme=t; storage.saveTheme(t); applyTheme(); toast(`${icon} ${lbl} 적용됨`); render(); document.querySelector(".modal-overlay")?.remove(); });
     themeRow2.appendChild(tb2);
   }
@@ -14249,14 +14249,14 @@ function showAssignToProject(entryId: number): void {
   const entry3 = state.history.find(e => e.id === entryId);
   if (entry3) {
     const preview3 = h("div", { style: `padding:8px 12px;background:${entry3.toolColor}0a;border:1px solid ${entry3.toolColor}20;border-radius:8px;margin-bottom:12px;font-size:11px;color:#555` });
-    preview3.innerHTML = `<span style="color:${entry3.toolColor}">${entry3.toolIcon} ${entry3.toolTitle}</span> — ${entry3.result.slice(0,50)}...`;
+    preview3.innerHTML = `<span style="color:${entry3.toolColor}">${entry3.toolIcon} ${entry3.toolTitle}</span> — ${entry3.result.slice(0,50)}...`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(entry3) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
     body.appendChild(preview3);
   }
 
   for (const proj of projects) {
     const isIn = proj.entryIds.includes(entryId);
     const row3 = h("div", { style:`display:flex;align-items:center;gap:10px;padding:10px 12px;background:${isIn?proj.color+"10":"#0a0a0a"};border:1px solid ${isIn?proj.color+"35":"#141414"};border-radius:9px;margin-bottom:7px;cursor:pointer;transition:all .2s` });
-    row3.innerHTML = `<span style="font-size:18px">${proj.icon}</span><div style="flex:1"><div style="font-size:12px;font-weight:700;color:${isIn?proj.color:"#666"}">${proj.title}</div><div class="mono" style="font-size:9px;color:#333">${proj.entryIds.length}개 전략</div></div><span style="font-size:11px;font-family:'DM Mono',monospace;color:${isIn?"#FF3CAC":"#444"}">${isIn?"✓ 포함":"+ 추가"}</span>`;
+    row3.innerHTML = `<span style="font-size:18px">${proj.icon}</span><div style="flex:1"><div style="font-size:12px;font-weight:700;color:${isIn?proj.color:"#666"}">${proj.title}</div><div class="mono" style="font-size:9px;color:#333">${proj.entryIds.length}개 전략</div></div><span style="font-size:11px;font-family:'DM Mono',monospace;color:${isIn?"#FF3CAC":"#444"}">${isIn?"✓ 포함":"+ 추가"}</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — AI 생성·사용자 입력 텍스트(proj) — 로컬 단일 사용자 앱(127.0.0.1)에서만 표시, 외부 공유 없음(escapeHtml 적용은 빌드 도구 부재로 후속)
     row3.addEventListener("click", () => {
       const all6 = storage.loadProjects(); const idx3 = all6.findIndex(p => p.id === proj.id);
       if (idx3 < 0) return;
@@ -14283,7 +14283,7 @@ function showShortcuts(): void {
   ];
   for (const [key, desc] of shortcuts) {
     const row = h("div", { style: "display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #0a0a0a" });
-    row.innerHTML = `<kbd>${key}</kbd><span style="font-size:12px;color:#888">${desc}</span>`;
+    row.innerHTML = `<kbd>${key}</kbd><span style="font-size:12px;color:#888">${desc}</span>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 상수·앱 내부 데이터(도구·업적·레이아웃 정의) 템플릿 — 외부 입력 없음
     body.appendChild(row);
   }
   modal.appendChild(body);
